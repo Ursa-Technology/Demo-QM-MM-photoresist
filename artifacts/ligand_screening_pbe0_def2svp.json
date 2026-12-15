@@ -1,0 +1,53 @@
+[
+  {
+    "candidate": "methyl_sn",
+    "smiles": "C[Sn](O)(O)O",
+    "method": "PBE0",
+    "basis": "def2-svp",
+    "backend": "pyscf",
+    "vip_vacuum_ev": 10.201,
+    "vip_qmmm_ev": 11.256,
+    "vea_vacuum_ev": -0.981,
+    "vea_qmmm_ev": 0.107,
+    "dea_barrier_vac_ev": 0.5631,
+    "dea_barrier_qmmm_ev": 0.3465,
+    "dea_delta_e_vac_ev": 0.5631,
+    "dea_delta_e_qmmm_ev": 0.3465,
+    "env_delta_e_shift_ev": -0.2167,
+    "elapsed_s": 43.25
+  },
+  {
+    "candidate": "allyl_sn",
+    "smiles": "C=CC[Sn](O)(O)O",
+    "method": "PBE0",
+    "basis": "def2-svp",
+    "backend": "pyscf",
+    "vip_vacuum_ev": 9.003,
+    "vip_qmmm_ev": 10.159,
+    "vea_vacuum_ev": -0.69,
+    "vea_qmmm_ev": 0.657,
+    "dea_barrier_vac_ev": 0.34,
+    "dea_barrier_qmmm_ev": 0.4077,
+    "dea_delta_e_vac_ev": 0.34,
+    "dea_delta_e_qmmm_ev": 0.4077,
+    "env_delta_e_shift_ev": 0.0677,
+    "elapsed_s": 71.99
+  },
+  {
+    "candidate": "ethyl_sn",
+    "smiles": "CC[Sn](O)(O)O",
+    "method": "PBE0",
+    "basis": "def2-svp",
+    "backend": "pyscf",
+    "vip_vacuum_ev": 9.695,
+    "vip_qmmm_ev": 10.997,
+    "vea_vacuum_ev": -0.852,
+    "vea_qmmm_ev": 0.499,
+    "dea_barrier_vac_ev": 0.4655,
+    "dea_barrier_qmmm_ev": 0.5515,
+    "dea_delta_e_vac_ev": 0.4655,
+    "dea_delta_e_qmmm_ev": 0.5515,
+    "env_delta_e_shift_ev": 0.0861,
+    "elapsed_s": 58.24
+  }
+]

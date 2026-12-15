@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import time
 from pathlib import Path
 import numpy as np
 from ase import Atoms
@@ -57,10 +58,19 @@ def main() -> None:
     parser.add_argument("--config", type=str, default="configs/busn12_euv.yaml")
     parser.add_argument("--method", type=str, default="PBE0", help="DFT functional (use HF for fast CPU smoke).")
     parser.add_argument("--basis", type=str, default="def2-svp")
+    parser.add_argument(
+        "--backend",
+        type=str,
+        default="auto",
+        choices=["auto", "pyscf", "gpu4pyscf"],
+        help="QM backend ('auto' uses gpu4pyscf if a CUDA GPU is visible, else pyscf CPU).",
+    )
+    parser.add_argument("--out", type=str, default="artifacts/ligand_screening_results.json")
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
 
     cfg = load_config(args.config)
+    cfg.qm_oracle.backend = args.backend
     cluster, roles = build_busn12_cluster(include_counterions=True)
     film = pack_amorphous_film(
         cluster,
@@ -77,9 +87,17 @@ def main() -> None:
         mm_charge_blur_angstrom=cfg.qm_oracle.mm_charge_blur_angstrom,
     )
     oracle = QMMMOracle(cfg.qm_oracle)
+    print(
+        f"[Screener] method={args.method} basis={args.basis} backend={oracle.active_backend} "
+        f"mm_charges={len(base_part.mm_coords_angstrom)}",
+        flush=True,
+    )
 
     results = []
+    t_all = time.perf_counter()
     for name, smiles in DEFAULT_CANDIDATES.items():
+        t0 = time.perf_counter()
+        print(f"[Screener] Running {name} ({smiles})...", flush=True)
         cand = build_molecule_from_smiles(smiles, seed=args.seed)
         cand_atoms = Atoms(
             symbols=cand.get_chemical_symbols(),
@@ -105,25 +123,38 @@ def main() -> None:
             basis_override=args.basis,
             method_override=args.method,
         )
-        results.append(
-            {
-                "candidate": name,
-                "smiles": smiles,
-                "vea_vacuum_ev": round(ip_ea["vea_vacuum_ev"], 3),
-                "vea_qmmm_ev": round(ip_ea["vea_qmmm_ev"], 3),
-                "dea_barrier_vac_ev": scan_dea["barrier_vacuum_ev"],
-                "dea_barrier_qmmm_ev": scan_dea["barrier_qmmm_ev"],
-                "dea_delta_e_vac_ev": scan_dea["dissociation_delta_e_vac_ev"],
-                "dea_delta_e_qmmm_ev": scan_dea["dissociation_delta_e_qmmm_ev"],
-                "env_delta_e_shift_ev": scan_dea["environment_delta_e_shift_ev"],
-            }
+        elapsed_s = round(time.perf_counter() - t0, 2)
+        entry = {
+            "candidate": name,
+            "smiles": smiles,
+            "method": args.method,
+            "basis": args.basis,
+            "backend": oracle.active_backend,
+            "vip_vacuum_ev": round(ip_ea["vip_vacuum_ev"], 3),
+            "vip_qmmm_ev": round(ip_ea["vip_qmmm_ev"], 3),
+            "vea_vacuum_ev": round(ip_ea["vea_vacuum_ev"], 3),
+            "vea_qmmm_ev": round(ip_ea["vea_qmmm_ev"], 3),
+            "dea_barrier_vac_ev": scan_dea["barrier_vacuum_ev"],
+            "dea_barrier_qmmm_ev": scan_dea["barrier_qmmm_ev"],
+            "dea_delta_e_vac_ev": scan_dea["dissociation_delta_e_vac_ev"],
+            "dea_delta_e_qmmm_ev": scan_dea["dissociation_delta_e_qmmm_ev"],
+            "env_delta_e_shift_ev": scan_dea["environment_delta_e_shift_ev"],
+            "elapsed_s": elapsed_s,
+        }
+        results.append(entry)
+        print(
+            f"[Screener] Finished {name} in {elapsed_s:.1f}s | "
+            f"VEA(qmmm)={entry['vea_qmmm_ev']:+.3f} eV | "
+            f"DEA_dE(qmmm)={entry['dea_delta_e_qmmm_ev']:+.4f} eV",
+            flush=True,
         )
 
     # Lower DEA cleavage barrier and more negative dissociation delta-E = higher sensitivity
     results.sort(key=lambda r: (r["dea_barrier_qmmm_ev"], r["dea_delta_e_qmmm_ev"]))
-    print(json.dumps(results, indent=2))
+    print(f"[Screener] Total wall time: {time.perf_counter() - t_all:.1f}s", flush=True)
+    print(json.dumps(results, indent=2), flush=True)
 
-    out_path = Path("artifacts") / "ligand_screening_results.json"
+    out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(results, indent=2), encoding="utf-8")
 

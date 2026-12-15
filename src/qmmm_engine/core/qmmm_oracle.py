@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import numpy as np
+from scipy.special import erf
 from ase import Atoms
 from pyscf import dft, gto, qmmm as pyscf_qmmm, scf
 
@@ -117,12 +118,18 @@ class QMMMOracle:
     def __init__(self, cfg: QMOracleConfig) -> None:
         self.cfg = cfg
         self._use_gpu = False
-        if cfg.backend == "gpu4pyscf":
+        if cfg.backend in ("gpu4pyscf", "auto"):
             try:
+                import cupy
                 import gpu4pyscf  # noqa: F401
-                self._use_gpu = True
-            except ImportError:
+                if cupy.cuda.runtime.getDeviceCount() > 0:
+                    self._use_gpu = True
+            except Exception:
                 self._use_gpu = False
+
+    @property
+    def active_backend(self) -> str:
+        return "gpu4pyscf" if self._use_gpu else "pyscf"
 
     def _build_mol(self, atoms: Atoms, charge: int = 0, spin: int = 0, basis_override: str | None = None) -> gto.Mole:
         basis_name = basis_override or self.cfg.basis
@@ -162,12 +169,52 @@ class QMMMOracle:
                 mf.xc = "PBE"
             else:
                 mf.xc = "PBE0"
-            if self._use_gpu:
-                mf = mf.to_gpu()
+
+        if self._use_gpu:
+            mf = mf.to_gpu()
 
         mf.max_cycle = self.cfg.max_scf_cycles
         mf.conv_tol = 1e-7
         return mf
+
+    def _attach_mm_charges(self, mf, partition: QMMMPartition):
+        if self._use_gpu:
+            from gpu4pyscf.qmmm import itrf as gpu_qmmm
+            mf_emb = gpu_qmmm.mm_charge(
+                mf,
+                partition.mm_coords_angstrom,
+                partition.mm_charges_e,
+                radii=partition.mm_radii_angstrom,
+                unit="Angstrom",
+            )
+            # gpu4pyscf.qmmm.itrf.QMMMSCF.energy_nuc currently asserts charge_model == 'point'
+            # even though its 1e integrals already support Gaussian charge_exponents.
+            if mf_emb.mm_mol.charge_model == "gaussian":
+                def _gaussian_energy_nuc() -> float:
+                    mol = mf_emb.mol
+                    mm_mol = mf_emb.mm_mol
+                    nuc = float(mol.energy_nuc())
+                    coords = mm_mol.atom_coords()
+                    charges = mm_mol.atom_charges()
+                    expnts = np.sqrt(mm_mol.get_zetas())
+                    for j in range(mol.natm):
+                        q2 = float(mol.atom_charge(j))
+                        if q2 == 0.0:
+                            continue
+                        r = np.linalg.norm(mol.atom_coord(j) - coords, axis=1)
+                        nuc += q2 * float((charges * erf(expnts * r) / r).sum())
+                    return nuc
+
+                mf_emb.energy_nuc = _gaussian_energy_nuc
+            return mf_emb
+
+        return pyscf_qmmm.mm_charge(
+            mf,
+            partition.mm_coords_angstrom,
+            partition.mm_charges_e,
+            radii=partition.mm_radii_angstrom,
+            unit="Angstrom",
+        )
 
     def _run_scf(self, mf) -> tuple[float, object]:
         e = float(mf.kernel())
@@ -195,13 +242,7 @@ class QMMMOracle:
         # 2. Gaussian-blurred Electrostatic QM/MM
         if len(partition.mm_coords_angstrom) > 0:
             mf_emb = self._make_mf(mol, method_override=method_override)
-            mf_emb = pyscf_qmmm.mm_charge(
-                mf_emb,
-                partition.mm_coords_angstrom,
-                partition.mm_charges_e,
-                radii=partition.mm_radii_angstrom,
-                unit="Angstrom",
-            )
+            mf_emb = self._attach_mm_charges(mf_emb, partition)
             e_qmmm, mf_emb = self._run_scf(mf_emb)
             converged = bool(mf_vac.converged and mf_emb.converged)
             active_mf = mf_emb
