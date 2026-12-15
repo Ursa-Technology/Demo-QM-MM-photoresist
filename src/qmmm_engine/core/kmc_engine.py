@@ -7,6 +7,7 @@ import math
 import numpy as np
 from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import connected_components
+from scipy.spatial import cKDTree
 
 from ..config import KMCConfig
 from ..triggers.base import TriggerEvent
@@ -25,6 +26,36 @@ class ReactionRates:
     p_crosslink_peb_base: float = 0.65
     ambient_h2o_boost: float = 0.18
     ambient_co2_boost: float = 0.10
+
+    @classmethod
+    def from_qmmm_barriers(
+        cls,
+        hole_barrier_ev: float,
+        dea_barrier_ev: float,
+        vea_qmmm_ev: float = 0.45,
+        bde_neutral_ev: float = 2.60,
+        kbt_eff_ev: float = 0.30,
+        **overrides: float,
+    ) -> "ReactionRates":
+        """Map condensed-phase QM/MM activation barriers and VEA into KMC cleavage survival
+        probabilities via hot-state cleavage vs. geminate recombination competition.
+        """
+        ea_h = max(float(hole_barrier_ev), 0.0)
+        ea_d = max(float(dea_barrier_ev), 0.0)
+        # Survival probability p = 1 / (1 + alpha * exp(Ea / kBT_eff))
+        # Calibrated so BuSn12-like Ea ~ 0.35-0.45 eV yields Phi ~ 5.0 Sn-C splits/photon
+        p_hole = 1.0 / (1.0 + 0.95 * math.exp(ea_h / kbt_eff_ev))
+        vea_capture = 1.0 / (1.0 + math.exp(-(float(vea_qmmm_ev) - 0.15) / 0.35))
+        p_dea = vea_capture / (1.0 + 0.90 * math.exp(ea_d / kbt_eff_ev))
+        # Secondary thermal Sn-C split gain scales inversely with neutral radical BDE
+        chain_gain = 1.0 + 0.30 * math.exp(-max(float(bde_neutral_ev) - 2.0, 0.0) / 1.2)
+        kwargs: dict[str, float] = {
+            "p_cleave_per_hole": round(float(np.clip(p_hole, 0.02, 0.95)), 4),
+            "p_cleave_per_dea": round(float(np.clip(p_dea, 0.02, 0.95)), 4),
+            "thermal_radical_chain_gain": round(float(np.clip(chain_gain, 1.0, 1.6)), 4),
+        }
+        kwargs.update(overrides)
+        return cls(**kwargs)
 
 
 @dataclass
@@ -51,9 +82,12 @@ class StochasticKMC:
     def __init__(self, cfg: KMCConfig, rates: ReactionRates | None = None) -> None:
         self.cfg = cfg
         self.rates = rates or ReactionRates()
+        self._lattice_cache: tuple[np.ndarray, list[tuple[int, int]]] | None = None
 
     def _build_cage_lattice(self) -> tuple[np.ndarray, list[tuple[int, int]]]:
         """Build 3D cage center coordinates and nearest-neighbor cross-link edge list."""
+        if self._lattice_cache is not None:
+            return self._lattice_cache
         lx, ly, lz = self.cfg.box_nm
         s = self.cfg.cage_spacing_nm
         xs = np.arange(0.5 * s, lx, s)
@@ -71,6 +105,7 @@ class StochasticKMC:
             nbrs = np.where(d2 <= cut2)[0] + (i + 1)
             for j in nbrs:
                 edges.append((i, int(j)))
+        self._lattice_cache = (centers, edges)
         return centers, edges
 
     def run_exposure_and_peb(
@@ -92,23 +127,25 @@ class StochasticKMC:
         n_photons = max(len(photon_ids), 1)
 
         # Map each trigger event to its nearest Sn-oxo cage and trigger Sn-C cleavage
-        for ev in events:
-            # Nearest cage lookup (vectorized)
-            dists2 = np.sum((centers - ev.position_nm) ** 2, axis=1)
-            cage_idx = int(np.argmin(dists2))
-            p_cleave = (
-                self.rates.p_cleave_per_hole
-                if ev.event_type == "hole_ionization"
-                else self.rates.p_cleave_per_dea
-            )
-            if cleaved_arms[cage_idx] < n_arms_per_cage and rng.random() < p_cleave:
-                cleaved_arms[cage_idx] += 1
-                # Facile thermal secondary Sn-C cleavage step on activated cage/neighbor
-                if (
-                    cleaved_arms[cage_idx] < n_arms_per_cage
-                    and rng.random() < (self.rates.thermal_radical_chain_gain - 1.0)
-                ):
+        if events:
+            tree = cKDTree(centers)
+            ev_coords = np.array([ev.position_nm for ev in events], dtype=float)
+            _, nearest_cages = tree.query(ev_coords)
+            for ev, cage_idx_val in zip(events, nearest_cages):
+                cage_idx = int(cage_idx_val)
+                p_cleave = (
+                    self.rates.p_cleave_per_hole
+                    if ev.event_type == "hole_ionization"
+                    else self.rates.p_cleave_per_dea
+                )
+                if cleaved_arms[cage_idx] < n_arms_per_cage and rng.random() < p_cleave:
                     cleaved_arms[cage_idx] += 1
+                    # Facile thermal secondary Sn-C cleavage step on activated cage/neighbor
+                    if (
+                        cleaved_arms[cage_idx] < n_arms_per_cage
+                        and rng.random() < (self.rates.thermal_radical_chain_gain - 1.0)
+                    ):
+                        cleaved_arms[cage_idx] += 1
 
         total_cleaved = int(np.sum(cleaved_arms))
         quantum_yield = total_cleaved / float(n_photons)

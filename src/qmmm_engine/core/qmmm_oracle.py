@@ -154,7 +154,12 @@ class QMMMOracle:
         mol.build()
         return mol
 
-    def _make_mf(self, mol: gto.Mole, method_override: str | None = None):
+    def _make_mf(
+        self,
+        mol: gto.Mole,
+        method_override: str | None = None,
+        use_density_fit: bool = False,
+    ):
         method = (method_override or self.cfg.method).upper()
         is_open = mol.spin != 0
         if method in ("HF", "RHF", "UHF"):
@@ -169,6 +174,9 @@ class QMMMOracle:
                 mf.xc = "PBE"
             else:
                 mf.xc = "PBE0"
+
+        if use_density_fit:
+            mf = mf.density_fit()
 
         if self._use_gpu:
             mf = mf.to_gpu()
@@ -216,12 +224,52 @@ class QMMMOracle:
             unit="Angstrom",
         )
 
-    def _run_scf(self, mf) -> tuple[float, object]:
-        e = float(mf.kernel())
+    def _run_scf(self, mf, dm0=None) -> tuple[float, object]:
+        if dm0 is not None:
+            try:
+                e = float(mf.kernel(dm0=dm0))
+            except Exception:
+                e = float(mf.kernel())
+        else:
+            e = float(mf.kernel())
         if not mf.converged:
             mf = mf.newton()
             e = float(mf.kernel())
         return e, mf
+
+    def evaluate_single_point(
+        self,
+        atoms: Atoms,
+        charge: int = 0,
+        spin: int = 0,
+        basis_override: str | None = None,
+        method_override: str | None = None,
+        use_density_fit: bool = False,
+        dm0=None,
+    ) -> tuple[float, bool, object]:
+        """Run a vacuum single-point SCF calculation, returning (energy_ha, converged, mf)."""
+        mol = self._build_mol(atoms, charge=charge, spin=spin, basis_override=basis_override)
+        mf = self._make_mf(mol, method_override=method_override, use_density_fit=use_density_fit)
+        e_vac, mf = self._run_scf(mf, dm0=dm0)
+        return e_vac, bool(mf.converged), mf
+
+    def evaluate_embedded_only(
+        self,
+        partition: QMMMPartition,
+        charge: int = 0,
+        spin: int = 0,
+        basis_override: str | None = None,
+        method_override: str | None = None,
+        use_density_fit: bool = False,
+        dm0=None,
+    ) -> tuple[float, bool, object]:
+        """Run only the MM-embedded QM/MM SCF (ideal for multi-pocket averaging with cached vacuum)."""
+        mol = self._build_mol(partition.qm_atoms, charge=charge, spin=spin, basis_override=basis_override)
+        mf = self._make_mf(mol, method_override=method_override, use_density_fit=use_density_fit)
+        if len(partition.mm_coords_angstrom) > 0:
+            mf = self._attach_mm_charges(mf, partition)
+        e_qmmm, mf = self._run_scf(mf, dm0=dm0)
+        return e_qmmm, bool(mf.converged), mf
 
     def evaluate_embedded(
         self,
@@ -231,19 +279,25 @@ class QMMMOracle:
         basis_override: str | None = None,
         method_override: str | None = None,
         compute_forces: bool = False,
+        use_density_fit: bool = False,
     ) -> QMMMResult:
         """Compute vacuum QM energy, MM-embedded QM/MM energy, and optional analytical forces."""
         mol = self._build_mol(partition.qm_atoms, charge=charge, spin=spin, basis_override=basis_override)
 
         # 1. Vacuum reference
-        mf_vac = self._make_mf(mol, method_override=method_override)
+        mf_vac = self._make_mf(mol, method_override=method_override, use_density_fit=use_density_fit)
         e_vac, mf_vac = self._run_scf(mf_vac)
 
         # 2. Gaussian-blurred Electrostatic QM/MM
         if len(partition.mm_coords_angstrom) > 0:
-            mf_emb = self._make_mf(mol, method_override=method_override)
+            dm_init = None
+            try:
+                dm_init = mf_vac.make_rdm1()
+            except Exception:
+                dm_init = None
+            mf_emb = self._make_mf(mol, method_override=method_override, use_density_fit=use_density_fit)
             mf_emb = self._attach_mm_charges(mf_emb, partition)
-            e_qmmm, mf_emb = self._run_scf(mf_emb)
+            e_qmmm, mf_emb = self._run_scf(mf_emb, dm0=dm_init)
             converged = bool(mf_vac.converged and mf_emb.converged)
             active_mf = mf_emb
         else:
