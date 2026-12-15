@@ -1,0 +1,45 @@
+experiment_name: busn12_open_benchmark
+domain_pack: euv_cascade
+
+system:
+  cluster_name: "[(BuSn)12O14(OH)6](OH)2"
+  counterion: "OH-"
+  target_density_g_cm3: 1.85
+  n_cages_film: 64
+  ambient_h2o_fraction: 0.05
+  ambient_co2_fraction: 0.02
+  temperature_k: 300.0
+  peb_temperature_k: 373.15
+
+qm_oracle:
+  backend: "pyscf"            # "gpu4pyscf" on CUDA, "pyscf" on CPU
+  method: "PBE0-D3BJ"
+  basis: "def2-SVP"           # "def2-TZVP" for production energetics
+  qm_radius_angstrom: 7.5
+  mm_cutoff_angstrom: 18.0
+  mm_charge_blur_angstrom: 0.85   # Gaussian smearing width to prevent electron spill-out
+  max_scf_cycles: 120
+
+mlip_surrogate:
+  backend: "auto"             # "mace" if mace-torch installed, else "analytical_fallback"
+  uncertainty_force_threshold_ev_a: 0.12
+  committee_size: 4
+
+euv_trigger:
+  photon_energy_ev: 92.0
+  secondary_electron_imfp_nm: 1.4
+  thermalization_cutoff_ev: 1.5
+  dose_mj_cm2: 30.0
+  half_pitch_nm: 14.0
+  aerial_image_nils: 2.4
+
+kmc:
+  box_nm: [20.0, 20.0, 20.0]
+  cage_spacing_nm: 1.15
+  coordination_cutoff_nm: 1.55
+  peb_time_s: 60.0
+
+benchmark_targets:
+  quantum_yield_sn_c_per_photon: 5.0
+  gelation_butyl_loss_fraction: 0.18
+  outgassing_dominant_species: ["butane", "butene", "octane"]

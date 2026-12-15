@@ -1,0 +1,35 @@
+[
+  {
+    "candidate": "allyl_sn",
+    "smiles": "C=CC[Sn](O)(O)O",
+    "vea_vacuum_ev": -2.02,
+    "vea_qmmm_ev": -0.603,
+    "dea_barrier_vac_ev": 0.0,
+    "dea_barrier_qmmm_ev": 0.0,
+    "dea_delta_e_vac_ev": -0.7136,
+    "dea_delta_e_qmmm_ev": -0.6025,
+    "env_delta_e_shift_ev": 0.1111
+  },
+  {
+    "candidate": "ethyl_sn",
+    "smiles": "CC[Sn](O)(O)O",
+    "vea_vacuum_ev": -2.088,
+    "vea_qmmm_ev": -0.744,
+    "dea_barrier_vac_ev": 0.0,
+    "dea_barrier_qmmm_ev": 0.0,
+    "dea_delta_e_vac_ev": -0.5585,
+    "dea_delta_e_qmmm_ev": -0.5041,
+    "env_delta_e_shift_ev": 0.0543
+  },
+  {
+    "candidate": "methyl_sn",
+    "smiles": "C[Sn](O)(O)O",
+    "vea_vacuum_ev": -2.189,
+    "vea_qmmm_ev": -1.102,
+    "dea_barrier_vac_ev": 0.0,
+    "dea_barrier_qmmm_ev": 0.0,
+    "dea_delta_e_vac_ev": -0.3698,
+    "dea_delta_e_qmmm_ev": -0.4127,
+    "env_delta_e_shift_ev": -0.0429
+  }
+]

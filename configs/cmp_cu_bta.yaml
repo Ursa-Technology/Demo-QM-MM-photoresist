@@ -1,0 +1,24 @@
+experiment_name: cmp_cu_ta_inhibitor_screening
+domain_pack: cmp_electrochem
+
+system:
+  substrate: "Cu(111)/Cu2O"
+  barrier_metal: "Ta"
+  oxidizer: "H2O2"
+  complexing_agent: "glycine"
+  candidate_inhibitors: ["BTA", "TAMZ", "adenine", "leucine"]
+  ph: 6.0
+  down_pressure_mpa: 0.021
+  platen_velocity_m_s: 0.8
+
+qm_oracle:
+  backend: "pyscf"
+  method: "PBE0-D3BJ"
+  basis: "def2-SVP"
+  qm_radius_angstrom: 6.5
+  mm_cutoff_angstrom: 16.0
+  mm_charge_blur_angstrom: 0.85
+
+cmp_trigger:
+  applied_potential_v_she: 0.25
+  local_asperity_stress_gpa: 1.5
