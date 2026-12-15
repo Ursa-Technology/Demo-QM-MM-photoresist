@@ -219,6 +219,8 @@ def build_deck(repo_root: Path, out_path: Path) -> None:
     val_data = load_json_if_exists(art / "experimental_validation_results.json")
     ens_data = load_json_if_exists(art / "ensemble_screening_summary.json")
     kmc_data = load_json_if_exists(art / "kmc_dose_sweep_results.json")
+    loocv_data = load_json_if_exists(art / "loocv_calibration_results.json")
+    pw_data = load_json_if_exists(art / "litho_process_window_results.json")
 
     # Load any completed Run 3 full-cage JSONs (prefer screened GPU/CPU over unscreened)
     full_cages: dict[str, dict] = {}
@@ -229,6 +231,25 @@ def build_deck(repo_root: Path, out_path: Path) -> None:
                 if not p.name.endswith("_ckpt.json"):
                     d = json.loads(p.read_text(encoding="utf-8"))
                     full_cages[d["variant"]] = d
+    for dfile in ("dielectric_qmmm_verification.json", "dielectric_qmmm_verification_gpu.json"):
+        dp = art / dfile
+        if dp.exists():
+            dv = json.loads(dp.read_text(encoding="utf-8"))
+            oh_fc = dv.get("full_cage_busn12_oh")
+            if isinstance(oh_fc, dict) and "OH" not in full_cages:
+                full_cages["OH"] = {
+                    "variant": "OH",
+                    "label": "OH (C-PCM ε=2.25)",
+                    "n_qm_atoms": oh_fc["n_qm_atoms"],
+                    "n_mm_charges": oh_fc["n_mm_charges"],
+                    "vip_vacuum_ev": oh_fc["vip_vacuum_ev"],
+                    "vip_qmmm_ev": oh_fc["vip_qmmm_ev"],
+                    "vea_vacuum_ev": oh_fc["vea_vacuum_ev"],
+                    "vea_qmmm_ev": oh_fc["vea_qmmm_ev"],
+                    "elapsed_s": dv.get("elapsed_s", 0.0),
+                    "dea_sn_c_scan": {"barrier_qmmm_ev": 0.0},
+                    "status_note": f"V_cav={oh_fc['cavity_potential_v']:+.2f}V | Gap renorm {oh_fc['gap_renorm_ev']:+.2f} eV",
+                }
 
     prs = Presentation()
     prs.slide_width = Inches(13.333)
@@ -279,7 +300,7 @@ def build_deck(repo_root: Path, out_path: Path) -> None:
 
     meta = s1.shapes.add_textbox(Inches(0.85), Inches(6.05), Inches(11.6), Inches(0.9))
     mp = meta.text_frame.paragraphs[0]
-    mp.text = "Ursa Technology  |  PACE Phoenix HPC Validation (Runs 1–4)  |  Living Deck (Updated Automatically from Artifacts)"
+    mp.text = "Ursa Technology  |  PACE Phoenix HPC Validation (Runs 1–5)  |  Living Deck (Updated Automatically from Artifacts)"
     mp.font.name = FONT_FAMILY
     mp.font.size = Pt(12)
     mp.font.color.rgb = RGBColor(0xA6, 0xBC, 0xD2)
@@ -421,10 +442,9 @@ def build_deck(repo_root: Path, out_path: Path) -> None:
     if val_data:
         m = val_data["metrics"]
         summary_txt = (
-            f"All 8/8 Ligands 6-Coord Sn–C BDE₀ Parity: R² = {m['bde0_vs_lit_r2']:.2f}, "
-            f"MAE = {m['bde0_vs_lit_mae_ev']:.2f} eV, "
-            f"Spearman ρ = {m['bde0_vs_lit_spearman_rho']:+.2f}   |   "
-            f"Amorphous 3D KMC Sensitivity (1/E₀): Alkyl+Aryl ρ = {m.get('kmc_e0_alkyl_aryl_spearman_rho', m['kmc_sensitivity_vs_exp_rank_spearman_rho']):+.2f}"
+            f"All 8/8 6-Coord Sn–C BDE₀ Parity: R² = {m['bde0_vs_lit_r2']:.2f}, "
+            f"MAE = {m['bde0_vs_lit_mae_ev']:.2f} eV, ρ = {m['bde0_vs_lit_spearman_rho']:+.2f}   |   "
+            f"3D KMC Sensitivity (1/E₀): Alkyl+Aryl ρ = {m.get('kmc_e0_alkyl_aryl_spearman_rho', m['kmc_sensitivity_vs_exp_rank_spearman_rho']):+.2f}"
         )
     else:
         summary_txt = "Run 2c 6-coordinate DFT-relaxed BDE validation pending — showing 16-pocket QM/MM ensemble correlation."
@@ -445,10 +465,17 @@ def build_deck(repo_root: Path, out_path: Path) -> None:
     bp0.font.color.rgb = NAVY
     bp0.space_after = Pt(6)
 
+    loocv_line = (
+        f"Zero-leakage Leave-One-Out Bayesian Δ-ML calibration cuts unseen-molecule BDE₀ MAE from "
+        f"{loocv_data['raw_mae_ev']:.3f} eV → {loocv_data['loocv_mae_ev']:.3f} eV "
+        f"({loocv_data['loocv_mae_kcal_mol']:.2f} kcal/mol, 2σ coverage = {loocv_data['coverage_2sigma_pct']:.0f}%)."
+        if isinstance(loocv_data, dict)
+        else "Solid-film electrostatic embedding flips VEA from unbound in vacuum (-0.7 eV) to strongly bound (+2.2–2.9 eV) with σ ≈ 1.3 eV pocket spread."
+    )
     for b in [
         "6-coordinate octahedral Sn vertex (R–Sn(OH)₃(H₂O)₂) + planar sp² radicals eliminates 4-coord π-chelation, placing ALL 8/8 ligands (incl. allyl & benzyl) right on the parity line.",
         "Reproduces hallmark ARCNL electronic-state bond collapse: neutral Sn–C BDE (2.4–3.4 eV) collapses by >2.5 eV upon ionization (+1) or DEA (-1) into barrierless/facile cleavage.",
-        "Solid-film electrostatic embedding flips VEA from unbound in vacuum (-0.7 eV) to strongly bound (+2.2–2.9 eV) with σ ≈ 1.3 eV pocket spread (microscopic origin of stochastic LER).",
+        loocv_line,
     ]:
         bp = btf.add_paragraph()
         bp.text = f"• {b}"
@@ -557,34 +584,85 @@ def build_deck(repo_root: Path, out_path: Path) -> None:
     )
 
     # =========================================================================
-    # SLIDE 7: FLAGSHIP FULL 198-210 ATOM BuSn12 CAGE PROGRESS (RUN 3)
+    # SLIDE 7: FAB LITHOGRAPHY QUALIFICATION & PROCESS WINDOW (RUN 5)
+    # =========================================================================
+    s7_pw = prs.slides.add_slide(blank)
+    add_header(
+        s7_pw,
+        "6. Fab Lithography Qualification: Pitch Limit, Throughput, LER/LCDU & Process Window",
+        "Quenched QM/MM heterogeneity + Rayleigh Low-NA (0.33) & High-NA (0.55) lines, 2D contact holes & Bossung maps (Run 5)",
+        slide_num=7,
+    )
+
+    pw_fig = art / "fig_run5_process_window.png"
+    if pw_fig.exists():
+        s7_pw.shapes.add_picture(str(pw_fig), Inches(0.35), Inches(1.10), width=Inches(12.63))
+
+    if isinstance(pw_data, dict):
+        ps = pw_data["pitch_scaling"]
+        pw14 = pw_data["bossung_process_window"]["14nm_0.33NA"]
+        pw10 = pw_data["bossung_process_window"]["10nm_0.55NA"]
+        nbu_pw = next((l for l in pw_data["ligand_comparison"] if l["candidate"] == "n_butyl"), None)
+        pw_hdr = (
+            f"BuSn₁₂ Pitch: {ps['smallest_resolvable_line_hp_nm']['0.33']:.0f} nm (0.33 NA) → "
+            f"{ps['smallest_resolvable_line_hp_nm']['0.55']:.0f} nm HP (0.55 NA)  |  "
+            f"14 nm 0.33 NA: EL={pw14['exposure_latitude_best_focus_pct']:.0f}%, DoF={pw14['dof_at_el5_nm']:.0f} nm  |  "
+            f"10 nm 0.55 NA: EL={pw10['exposure_latitude_best_focus_pct']:.0f}%, DoF={pw10['dof_at_el5_nm']:.0f} nm"
+        )
+        pw_b1 = (
+            f"At 14 nm HP (0.33 NA), BuSn₁₂ hits E_size = {nbu_pw['e_size_14nm_033na_mj_cm2']} mJ/cm² "
+            f"({nbu_pw['wph_033na']} WPH on NXE), 3σ LER = {nbu_pw['ler_3sigma_14nm_nm']:.2f} nm, "
+            f"3σ LWR = {nbu_pw['lwr_3sigma_14nm_nm']:.2f} nm, and 32 nm contact-hole 3σ LCDU = {nbu_pw['lcdu_3sigma_32nm_nm']:.2f} nm."
+            if nbu_pw
+            else "Quenched QM/MM pocket heterogeneity couples directly into 2-edge RMS LER, LWR, and 4×4 contact-hole LCDU."
+        )
+    else:
+        pw_hdr = "Run 5 Fab Qualification sweep running on PACE embers — populates pitch limit, EL%, DoF, WPH, LER & LCDU."
+        pw_b1 = "Quenched amorphous barrier spread (σ_Ea) from Run 2 drives centered-line LER/LWR and 2D contact-hole LCDU."
+
+    pw_bullets = [
+        pw_b1,
+        "Captures the core Low-NA → High-NA fab tradeoff: 0.55 NA pushes defect-free resolution into sub-10 nm HP while tightening Rayleigh DoF (~1/NA²) and half-field WPH.",
+        "Scope note: Optical defocus uses a Rayleigh MTF model for demo and accepts imported PROLITH / Sentaurus / Brion 2D aerial images directly in partner pilots; mechanical pattern collapse is out of scope for v1.",
+    ]
+    add_card(
+        s7_pw, 0.45, 5.20, 12.43, 1.78,
+        pw_hdr,
+        pw_bullets,
+        title_color=NAVY,
+        font_size=10.5,
+    )
+
+    # =========================================================================
+    # SLIDE 8: FLAGSHIP FULL 198-210 ATOM BuSn12 CAGE PROGRESS (RUN 3)
     # =========================================================================
     s7 = prs.slides.add_slide(blank)
     add_header(
         s7,
-        "6. Flagship Gate 0/1: Full 198–210 Atom BuSn₁₂ Cages in 64-Cage Solid Film",
-        "Moving beyond monomer proxies to whole [(BuSn)₁₂O₁₄(OH)₆]X₂ cages on PACE H200 / H100 GPUs (Run 3)",
-        slide_num=7,
+        "7. Flagship Gate 0/1: Full 198–210 Atom BuSn₁₂ Cages in 64-Cage Solid Film",
+        "Moving beyond monomer proxies to whole [(BuSn)₁₂O₁₄(OH)₆]X₂ cages on PACE H200 / H100 & CPU embers (Run 3)",
+        slide_num=8,
     )
 
     # Dynamic table reflecting completed + in-progress Run 3 cages
     fc_rows = []
     defaults = [
-        ("OH", "198", "1,947", "6.26 → 12.46 (bare)", "+2.17 → +9.65 (bare)", "Bare VIP/VEA done; C-PCM (ε=2.3)+ECC running"),
-        ("OAc", "208", "1,973", "Neutral done (bare)", "—", "C-PCM (ε=2.3)+ECC queued (GPU + 16-CPU)"),
-        ("OTf", "210", "1,854", "MACE relaxed", "—", "C-PCM (ε=2.3)+ECC queued (GPU + 16-CPU)"),
-        ("OH_H2O_CO2", "204", "~1,950", "MACE relaxed", "—", "C-PCM (ε=2.3)+ECC queued (GPU + 16-CPU)"),
+        ("OH", "198", "1,947", "6.26 → 12.46 (bare)", "+2.17 → +9.65 (bare)", "Bare done; C-PCM (ε=2.25) running"),
+        ("OAc", "208", "1,973", "Neutral done (bare)", "—", "C-PCM (ε=2.25)+ECC queued"),
+        ("OTf", "210", "1,854", "MACE relaxed", "—", "C-PCM (ε=2.25)+ECC queued"),
+        ("OH_H2O_CO2", "204", "~1,950", "MACE relaxed", "—", "C-PCM (ε=2.25)+ECC queued"),
     ]
     for vname, natm, nmm, vip_d, vea_d, status_d in defaults:
         if vname in full_cages:
             fc = full_cages[vname]
+            status_str = fc.get("status_note") or f"Done ({fc['elapsed_s']/60:.0f}m) | Ea(-1)={fc['dea_sn_c_scan']['barrier_qmmm_ev']:.2f} eV"
             fc_rows.append([
                 fc["label"],
                 str(fc["n_qm_atoms"]),
                 str(fc["n_mm_charges"]),
                 f"{fc['vip_vacuum_ev']:.2f} → {fc['vip_qmmm_ev']:.2f}",
                 f"{fc['vea_vacuum_ev']:+.2f} → {fc['vea_qmmm_ev']:+.2f}",
-                f"Done ({fc['elapsed_s']/60:.0f}m) | Ea(-1)={fc['dea_sn_c_scan']['barrier_qmmm_ev']:.2f} eV",
+                status_str,
             ])
         else:
             fc_rows.append([vname, natm, nmm, vip_d, vea_d, status_d])
@@ -598,39 +676,39 @@ def build_deck(repo_root: Path, out_path: Path) -> None:
     )
 
     add_card(
-        s7, 0.55, 4.05, 5.95, 2.85,
+        s7, 0.55, 4.02, 5.95, 2.90,
         "Why Full-Cage QM/MM Matters Physically",
         [
-            "Full 198-atom [(BuSn)₁₂O₁₄(OH)₆](OH)₂ gives realistic vacuum VIP = 6.26 eV and positive vacuum VEA = +2.17 eV (vs. 10.2 eV / -0.98 eV on the 11-atom monomer proxy).",
-            "Embedding inside 1,947 Gaussian-blurred MM charges from a 12,684-atom 64-cage film stabilizes VEA by +7.48 eV (to +9.65 eV), explaining extreme low-energy electron sensitivity.",
-            "Directly tests published ARCNL findings that OH⁻ (TinOH) vs. OAc⁻ (TinA) behave similarly while bulky fluorinated OTf⁻ and ambient H₂O/CO₂ shift cage electrostatics.",
+            "Full 198-atom [(BuSn)₁₂O₁₄(OH)₆](OH)₂ yields realistic vacuum VIP = 6.26 eV and positive vacuum VEA = +2.17 eV (vs. 10.2 / -0.98 eV on an 11-atom monomer).",
+            "Bare MM embedding stabilizes VEA by +7.48 eV (to +9.65 eV); adding C-PCM (ε∞ = 2.3) + 1/ε∞ ECC screening captures condensed-phase electronic polarization.",
+            "Directly tests ARCNL findings that OH⁻ (TinOH) vs. OAc⁻ (TinA) behave similarly while fluorinated OTf⁻ and ambient H₂O/CO₂ shift cage electrostatics.",
         ],
         title_color=TEAL,
-        font_size=11.5,
+        font_size=10.8,
     )
 
     add_card(
-        s7, 6.8, 4.05, 5.95, 2.85,
+        s7, 6.8, 4.02, 5.95, 2.90,
         "HPC Engineering Lessons Unlocked",
         [
-            "MACE-MP (medium) relaxes 200-atom tin-oxo cages cleanly on H200 CUDA (matching CPU to 0.001 eV: -1062.517 vs. -1062.518 eV).",
-            "RI-DF (density fitting) + 96 GB host RAM + PYSCF_MAX_MEMORY=64000 eliminates host OOM during 3-center integral builds.",
-            "Per-stage JSON checkpointing guarantees zero lost GPU work under preemptible PACE embers QoS.",
-            "Strictly targeting full-FP64 GPUs (H100 / H200 / A100) avoids 1:32/1:64 FP64 bottlenecks (RTX 6000 / L40S) and CUDA 13 sm_70 deprecation (V100).",
+            "MACE-MP (medium) relaxes 200-atom cages cleanly on H200 CUDA (matching CPU to 0.001 eV: -1062.517 vs. -1062.518 eV).",
+            "RI-DF + 96 GB host RAM + scratch PYSCF_TMPDIR + lebedev_order=17 eliminates OOM and /tmp chkfile crashes on 200-atom C-PCM.",
+            "Per-stage JSON checkpointing preserves every converged SCF stage under preemptible PACE embers QoS.",
+            "Full-FP64 GPUs (H100/H200/A100) avoid 1:32/1:64 bottlenecks (RTX 6000/L40S), Volta sm_70 drops, and faulty GPU nodes.",
         ],
         title_color=NAVY,
-        font_size=11.5,
+        font_size=10.6,
     )
 
     # =========================================================================
-    # SLIDE 8: INDUSTRIAL VALUE & ROI
+    # SLIDE 9: INDUSTRIAL VALUE & ROI
     # =========================================================================
     s8 = prs.slides.add_slide(blank)
     add_header(
         s8,
-        "7. Industrial Value: Time Saved, Cost Reduction & Workflow Comparison",
+        "8. Industrial Value: Time Saved, Cost Reduction & Workflow Comparison",
         "Replacing blind synthesis-and-beamtime iteration with physics-guided pre-wafer down-selection",
-        slide_num=8,
+        slide_num=9,
     )
 
     add_kpi_tile(s8, 0.55, 1.22, 2.9, 1.15, "30–50× Faster", "20-candidate down-select:\n6–12 mo → 2–5 days", TEAL)
@@ -665,14 +743,14 @@ def build_deck(repo_root: Path, out_path: Path) -> None:
     )
 
     # =========================================================================
-    # SLIDE 9: APPENDIX A — COMPUTATIONAL METHODOLOGY (QM/MM & DFT)
+    # SLIDE 10: APPENDIX A — COMPUTATIONAL METHODOLOGY (QM/MM & DFT)
     # =========================================================================
     s9 = prs.slides.add_slide(blank)
     add_header(
         s9,
         "Appendix A: Multiscale Electronic Structure & QM/MM Methodology",
         "First-principles protocols implemented in qmmm-formulation-engine (src/qmmm_engine/)",
-        slide_num=9,
+        slide_num=10,
     )
 
     add_card(
@@ -698,21 +776,21 @@ def build_deck(repo_root: Path, out_path: Path) -> None:
             "Electronic States Evaluated: Neutral closed-shell RKS (q=0, S=0), Photoionized doublet UKS (q=+1, S=1/2), and Electron-Attached doublet UKS (q=-1, S=1/2) with automatic second-order Newton SCF fallback.",
             "Multi-Pocket Ensemble (Run 2): 16 distinct amorphous film pockets × 6-point Sn–C stretch (0.0 → 2.30 Å) in both +1 and -1 states, reusing vacuum density matrices (dm0) for fast convergence.",
             "DFT-Relaxed 6-Coord Vertex Asymptotes (Run 2c): Sterically saturated octahedral R–Sn(OH)₃(H₂O)₂ + planar sp² allyl•/benzyl• radicals relaxed with PBE0/def2-svp + geomeTRIC, eliminating 4-coord π-chelation across all 8/8 ligands.",
-            "Key Verification: 9/9 unit tests passing (pytest); exact 0.0000 eV GPU-vs-CPU parity on NVIDIA H100.",
+            "Key Verification: 15/15 unit tests passing (pytest) incl. whole-cluster MM |V_cav| < 1.5 V dielectric gate & 0.0000 eV GPU parity.",
         ],
         title_color=TEAL,
         font_size=11,
     )
 
     # =========================================================================
-    # SLIDE 10: APPENDIX B — EUV CASCADE, 3D KMC & BAYESIAN CALIBRATION
+    # SLIDE 11: APPENDIX B — EUV CASCADE, 3D KMC & BAYESIAN CALIBRATION
     # =========================================================================
     s10 = prs.slides.add_slide(blank)
     add_header(
         s10,
         "Appendix B: EUV Cascade, 3D KMC Percolation & Bayesian Calibration",
-        "Bridging molecular activation barriers to wafer-scale contrast curves, LER, and partner lab calibration",
-        slide_num=10,
+        "Bridging molecular activation barriers to wafer-scale contrast curves, LER/LCDU, and partner lab calibration",
+        slide_num=11,
     )
 
     add_card(
@@ -761,6 +839,9 @@ def build_deck(repo_root: Path, out_path: Path) -> None:
         fc_rows=fc_rows,
         roi_rows=roi_rows,
         summary_txt=summary_txt,
+        loocv_line=loocv_line,
+        pw_hdr=pw_hdr,
+        pw_bullets=pw_bullets,
     )
 
 
@@ -774,8 +855,11 @@ def build_pdf_deck(
     fc_rows: list[list[str]],
     roi_rows: list[list[str]],
     summary_txt: str,
+    loocv_line: str = "",
+    pw_hdr: str = "",
+    pw_bullets: list[str] | None = None,
 ) -> None:
-    """Render a crisp 16:9 landscape PDF version mirroring the 10-slide PowerPoint deck."""
+    """Render a crisp 16:9 landscape PDF version mirroring the 11-slide PowerPoint deck."""
     import textwrap
     import matplotlib
     matplotlib.use("Agg")
@@ -783,6 +867,9 @@ def build_pdf_deck(
     import matplotlib.pyplot as plt
     from matplotlib.backends.backend_pdf import PdfPages
     from matplotlib.patches import FancyBboxPatch, Rectangle
+
+    # Disable Matplotlib mathtext parsing so literal currency '$' signs ($300k–$800k, $5k–$15k) render cleanly
+    plt.rcParams["text.parse_math"] = False
 
     C_NAVY = "#0F243E"
     C_BLUE = "#2B5C8F"
@@ -888,7 +975,7 @@ def build_pdf_deck(
                 "Predicting Condensed-Phase Sensitivity (E₀), Percolation Gelation, and Stochastic LER\n"
                 "Directly from Molecular Structure — Validated Against Published Tin-Oxo (BuSn₁₂) Experiments",
                 color="#D0DFEE", fontsize=14, va="center")
-        ax.text(0.85, 1.15, "Ursa Technology  |  PACE Phoenix HPC Validation (Runs 1–4)  |  Living Deck (Synced with PPTX)",
+        ax.text(0.85, 1.15, "Ursa Technology  |  PACE Phoenix HPC Validation (Runs 1–5)  |  Living Deck (Synced with PPTX)",
                 color="#A6BCD2", fontsize=10.5)
         pdf.savefig(fig)
         plt.close(fig)
@@ -962,7 +1049,7 @@ def build_pdf_deck(
         pdf_card(ax, 0.45, 5.25, 12.43, 1.72, summary_txt, [
             "6-coordinate octahedral Sn vertex (R–Sn(OH)₃(H₂O)₂) + planar sp² radicals eliminates 4-coord π-chelation, placing ALL 8/8 ligands (incl. allyl & benzyl) right on the parity line.",
             "Reproduces hallmark ARCNL electronic-state bond collapse: neutral Sn–C BDE (2.4–3.4 eV) collapses by >2.5 eV upon ionization (+1) or DEA (-1) into barrierless/facile cleavage.",
-            "Solid-film electrostatic embedding flips VEA from negative in vacuum (-0.7 eV) to positive (+2.2–2.9 eV) with σ ≈ 1.3 eV pocket spread (origin of stochastic LER).",
+            loocv_line or "Solid-film electrostatic embedding flips VEA from negative in vacuum (-0.7 eV) to positive (+2.2–2.9 eV) with σ ≈ 1.3 eV pocket spread (origin of stochastic LER).",
         ], C_NAVY, fontsize=8.8, wrap_chars=135)
         pdf.savefig(fig)
         plt.close(fig)
@@ -1004,29 +1091,48 @@ def build_pdf_deck(
         pdf.savefig(fig)
         plt.close(fig)
 
-        # Slide 7: Run 3 Full Cages
-        fig, ax = new_slide("6. Flagship Gate 0/1: Full 198–210 Atom BuSn₁₂ Cages in 64-Cage Solid Film",
-                            "Moving beyond monomer proxies to whole [(BuSn)₁₂O₁₄(OH)₆]X₂ cages on PACE H200 / H100 GPUs (Run 3)", 7)
-        pdf_table(ax, 0.55, 1.25, 12.23, 2.5,
-                  ["Full-Cage Variant", "QM Atoms", "MM Charges", "VIP vac → film (eV)", "VEA vac → film (eV)", "Status / Cleavage"],
-                  fc_rows, fontsize=8.5, highlight_row=0)
-        pdf_card(ax, 0.55, 4.05, 5.95, 2.85, "Why Full-Cage QM/MM Matters Physically", [
-            "Full 198-atom [(BuSn)₁₂O₁₄(OH)₆](OH)₂ gives realistic vacuum VIP = 6.26 eV and positive VEA = +2.17 eV (vs. 10.2 / -0.98 eV on 11-atom monomer).",
-            "Embedding inside 1,947 Gaussian-blurred MM charges stabilizes VEA by +7.48 eV (to +9.65 eV), explaining extreme low-energy electron sensitivity.",
-            "Directly tests published ARCNL findings that OH⁻ (TinOH) vs. OAc⁻ (TinA) behave similarly while OTf⁻ and H₂O/CO₂ shift cage electrostatics.",
-        ], C_TEAL, fontsize=9.0, wrap_chars=64)
-        pdf_card(ax, 6.8, 4.05, 5.95, 2.85, "HPC Engineering Lessons Unlocked", [
-            "MACE-MP relaxes 200-atom tin-oxo cages cleanly on H200 CUDA (matching CPU to 0.001 eV: -1062.517 vs. -1062.518 eV).",
-            "RI-DF + 96 GB host RAM + PYSCF_MAX_MEMORY=64000 eliminates host OOM during 3-center integral builds.",
-            "Per-stage JSON checkpointing guarantees zero lost GPU work under preemptible PACE embers QoS.",
-            "Targeting full-FP64 GPUs (H100/H200/A100) avoids 1:32/1:64 FP64 bottlenecks (RTX 6000/L40S) and CUDA 13 sm_70 deprecation (V100).",
-        ], C_NAVY, fontsize=9.0, wrap_chars=64)
+        # Slide 7: Run 5 Fab Lithography Qualification & Process Window
+        fig, ax = new_slide(
+            "6. Fab Lithography Qualification: Pitch Limit, Throughput, LER/LCDU & Process Window",
+            "Quenched QM/MM heterogeneity + Rayleigh Low-NA (0.33) & High-NA (0.55) lines, 2D contact holes & Bossung maps (Run 5)",
+            7,
+        )
+        pdf_image(fig, art / "fig_run5_process_window.png", 0.35, 1.08, 12.63, 4.05)
+        pdf_card(
+            ax, 0.45, 5.18, 12.43, 1.80,
+            pw_hdr or "Run 5 Fab Qualification Process Window Summary",
+            pw_bullets or [
+                "Quenched QM/MM pocket heterogeneity couples directly into 2-edge RMS LER, LWR, and 4×4 contact-hole LCDU.",
+                "Scope note: Optical defocus uses a Rayleigh MTF model for demo and accepts imported PROLITH / Sentaurus / Brion 2D aerial images directly in partner pilots; mechanical pattern collapse is out of scope for v1.",
+            ],
+            C_NAVY, fontsize=8.4, wrap_chars=142,
+        )
         pdf.savefig(fig)
         plt.close(fig)
 
-        # Slide 8: Industrial Value & ROI
-        fig, ax = new_slide("7. Industrial Value: Time Saved, Cost Reduction & Workflow Comparison",
-                            "Replacing blind synthesis-and-beamtime iteration with physics-guided pre-wafer down-selection", 8)
+        # Slide 8: Run 3 Full Cages
+        fig, ax = new_slide("7. Flagship Gate 0/1: Full 198–210 Atom BuSn₁₂ Cages in 64-Cage Solid Film",
+                            "Moving beyond monomer proxies to whole [(BuSn)₁₂O₁₄(OH)₆]X₂ cages on PACE H200 / H100 & CPU embers (Run 3)", 8)
+        pdf_table(ax, 0.55, 1.25, 12.23, 2.5,
+                  ["Full-Cage Variant", "QM Atoms", "MM Charges", "VIP vac → film (eV)", "VEA vac → film (eV)", "Status / Cleavage"],
+                  fc_rows, fontsize=8.5, highlight_row=0)
+        pdf_card(ax, 0.55, 4.02, 5.95, 2.90, "Why Full-Cage QM/MM Matters Physically", [
+            "Full 198-atom [(BuSn)₁₂O₁₄(OH)₆](OH)₂ yields realistic vacuum VIP = 6.26 eV and positive VEA = +2.17 eV (vs. 10.2 / -0.98 eV on 11-atom monomer).",
+            "Bare MM stabilizes VEA by +7.48 eV; adding C-PCM (ε∞ = 2.3) + 1/ε∞ ECC screening captures condensed-phase electronic polarization.",
+            "Directly tests ARCNL findings that OH⁻ (TinOH) vs. OAc⁻ (TinA) behave similarly while OTf⁻ and H₂O/CO₂ shift cage electrostatics.",
+        ], C_TEAL, fontsize=8.4, wrap_chars=68)
+        pdf_card(ax, 6.8, 4.02, 5.95, 2.90, "HPC Engineering Lessons Unlocked", [
+            "MACE-MP relaxes 200-atom cages cleanly on H200 CUDA (matching CPU to 0.001 eV: -1062.517 vs. -1062.518 eV).",
+            "RI-DF + 96 GB RAM + scratch PYSCF_TMPDIR + lebedev_order=17 eliminates OOM and /tmp chkfile crashes on 200-atom C-PCM.",
+            "Per-stage JSON checkpointing preserves every converged SCF stage under preemptible PACE embers QoS.",
+            "Full-FP64 GPUs (H100/H200/A100) avoid 1:32/1:64 bottlenecks (RTX 6000/L40S), Volta sm_70 drops, and faulty GPU nodes.",
+        ], C_NAVY, fontsize=8.4, wrap_chars=68)
+        pdf.savefig(fig)
+        plt.close(fig)
+
+        # Slide 9: Industrial Value & ROI
+        fig, ax = new_slide("8. Industrial Value: Time Saved, Cost Reduction & Workflow Comparison",
+                            "Replacing blind synthesis-and-beamtime iteration with physics-guided pre-wafer down-selection", 9)
         pdf_kpi(ax, 0.55, 1.22, 2.9, 1.15, "30–50× Faster", "20-candidate down-select:\n6–12 mo → 2–5 days", C_TEAL)
         pdf_kpi(ax, 3.65, 1.22, 2.9, 1.15, "$250k–$600k", "Estimated R&D savings\nper screening campaign", C_BLUE)
         pdf_kpi(ax, 6.75, 1.22, 2.9, 1.15, "60–80% Less", "EUV beamtime & synthesis\nspend via 3-hit wafer focus", C_AMBER)
@@ -1040,9 +1146,9 @@ def build_pdf_deck(
         pdf.savefig(fig)
         plt.close(fig)
 
-        # Slide 9: Appendix A
+        # Slide 10: Appendix A
         fig, ax = new_slide("Appendix A: Multiscale Electronic Structure & QM/MM Methodology",
-                            "First-principles protocols implemented in qmmm-formulation-engine (src/qmmm_engine/)", 9)
+                            "First-principles protocols implemented in qmmm-formulation-engine (src/qmmm_engine/)", 10)
         pdf_card(ax, 0.55, 1.25, 5.95, 5.65, "1. Amorphous Film & Electrostatic QM/MM Embedding", [
             "Cluster Construction (film_builder.py): Idealized 3-6-3 football Sn₁₂ core [(BuSn)₁₂O₁₄(OH)₆]²⁺ paired with counterions (OH⁻, OAc⁻, OTf⁻) via RDKit ETKDGv3 + UFF, relaxed with MACE-MP (medium).",
             "Amorphous Packing: 64 randomly rotated (SO(3)) cages + interstitial 5% H₂O / 2% CO₂ packed under PBC to experimental density 1.85 g/cm³ (~12,700–13,500 atoms).",
@@ -1056,14 +1162,14 @@ def build_pdf_deck(
             "Electronic States: Neutral RKS (q=0, S=0), Photoionized doublet UKS (q=+1, S=1/2), Electron-Attached doublet UKS (q=-1, S=1/2) with automatic Newton SCF fallback.",
             "Multi-Pocket Ensemble (Run 2): 16 amorphous pockets × 6-point Sn–C stretch (0.0 → 2.30 Å) in +1 and -1 states with vacuum dm0 warm-start.",
             "DFT-Relaxed 6-Coord Vertex (Run 2c): Sterically saturated R–Sn(OH)₃(H₂O)₂ + planar sp² allyl•/benzyl• radicals relaxed with PBE0/def2-svp + geomeTRIC, eliminating 4-coord π-chelation across all 8/8 ligands.",
-            "Verification: 9/9 unit tests passing (pytest); exact 0.0000 eV GPU-vs-CPU parity on NVIDIA H100.",
+            "Verification: 15/15 unit tests passing (pytest) incl. whole-cluster MM |V_cav| < 1.5 V dielectric gate & 0.0000 eV GPU parity.",
         ], C_TEAL, fontsize=8.9, wrap_chars=64)
         pdf.savefig(fig)
         plt.close(fig)
 
-        # Slide 10: Appendix B
+        # Slide 11: Appendix B
         fig, ax = new_slide("Appendix B: EUV Cascade, 3D KMC Percolation & Bayesian Calibration",
-                            "Bridging molecular activation barriers to wafer-scale contrast curves, LER, and partner lab calibration", 10)
+                            "Bridging molecular activation barriers to wafer-scale contrast curves, LER/LCDU, and partner lab calibration", 11)
         pdf_card(ax, 0.55, 1.25, 5.95, 5.65, "3. EUV Secondary-Electron Trigger & 3D KMC", [
             "EUV Cascade (euv_cascade.py): Converts dose (mJ/cm²) to 92 eV photons, samples lateral x via NILS = 2.4 line/space aerial image (14 nm HP) and depth z via Beer-Lambert attenuation (α = 0.015 nm⁻¹).",
             "Secondary Electron Track: Each absorption spawns primary hole (+1), ~67 eV photoelectron, and 75%-prob Auger electron propagating via energy-dependent IMFP λ(E) until thermalizing (<1.5 eV) as DEA (-1).",
@@ -1080,7 +1186,7 @@ def build_pdf_deck(
         pdf.savefig(fig)
         plt.close(fig)
 
-    print(f"Built internal demo PDF (10 slides) -> {pdf_path}")
+    print(f"Built internal demo PDF (11 slides) -> {pdf_path}")
 
 
 def main() -> None:

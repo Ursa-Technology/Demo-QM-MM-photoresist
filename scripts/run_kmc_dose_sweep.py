@@ -156,11 +156,13 @@ def main() -> None:
         cliff_bl = interpolate_gel_cliff_butyl_loss(bl_means, gel_means, threshold=0.5)
         e0_20 = interpolate_e0(doses, gel_means, threshold=0.2)
         e0_80 = interpolate_e0(doses, gel_means, threshold=0.8)
-        contrast_gamma = (
-            round(float(0.6 / np.log10(e0_80 / e0_20)), 2)
-            if (e0_20 and e0_80 and e0_80 > e0_20)
-            else None
-        )
+        e0_70 = interpolate_e0(doses, gel_means, threshold=0.7)
+        if e0_20 and e0_80 and e0_80 > e0_20:
+            contrast_gamma = round(float(0.6 / np.log10(e0_80 / e0_20)), 2)
+        elif e0_20 and e0_70 and e0_70 > e0_20:
+            contrast_gamma = round(float(0.5 / np.log10(e0_70 / e0_20)), 2)
+        else:
+            contrast_gamma = None
         # Active window LER (where 0.25 <= gel <= 0.70)
         active_lers = [r["ler_3sigma_mean_nm"] for r in sweep_rows if 0.20 <= r["gel_mean"] <= 0.72 and r["ler_3sigma_mean_nm"] > 0]
         all_curves[name] = {

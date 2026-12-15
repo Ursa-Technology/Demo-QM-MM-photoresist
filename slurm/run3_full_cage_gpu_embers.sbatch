@@ -26,7 +26,9 @@ export OMP_NUM_THREADS="${SLURM_CPUS_PER_TASK:-8}"
 export OPENBLAS_NUM_THREADS=1
 export MKL_NUM_THREADS=1
 export PYSCF_MAX_MEMORY=64000
-export PYSCF_TMPDIR="${TMPDIR:-/tmp}"
+export PYSCF_TMPDIR="/storage/scratch1/6/skumar845/tmp_pyscf/${SLURM_JOB_ID}"
+mkdir -p "${PYSCF_TMPDIR}"
+trap 'rm -rf "${PYSCF_TMPDIR}"' EXIT
 
 # Copy pre-relaxed MACE geometries into screened output dir if not yet present
 cp -n artifacts/full_cage_gate01_cpu/relaxed_busn12_*.xyz artifacts/full_cage_gate01_screened/ 2>/dev/null || true

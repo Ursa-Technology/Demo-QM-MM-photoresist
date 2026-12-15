@@ -1,0 +1,95 @@
+{
+  "n_ligands": 8,
+  "raw_mae_ev": 0.1567,
+  "raw_rmse_ev": 0.1971,
+  "loocv_mae_ev": 0.0669,
+  "loocv_rmse_ev": 0.0739,
+  "loocv_mae_kcal_mol": 1.54,
+  "loocv_r2": 0.9723,
+  "loocv_spearman_rho": 0.9524,
+  "loocv_spearman_p": 0.00026,
+  "coverage_1sigma_pct": 62.5,
+  "coverage_2sigma_pct": 100.0,
+  "per_ligand": [
+    {
+      "candidate": "phenyl",
+      "lit_bde_ref_ev": 3.35,
+      "raw_dft_bde0_ev": 3.369,
+      "raw_err_ev": 0.019,
+      "loocv_pred_ev": 3.437,
+      "loocv_std_ev": 0.088,
+      "loocv_err_ev": 0.087,
+      "within_1sigma": true
+    },
+    {
+      "candidate": "methyl",
+      "lit_bde_ref_ev": 3.15,
+      "raw_dft_bde0_ev": 3.148,
+      "raw_err_ev": -0.002,
+      "loocv_pred_ev": 3.086,
+      "loocv_std_ev": 0.074,
+      "loocv_err_ev": -0.064,
+      "within_1sigma": true
+    },
+    {
+      "candidate": "ethyl",
+      "lit_bde_ref_ev": 2.85,
+      "raw_dft_bde0_ev": 2.903,
+      "raw_err_ev": 0.053,
+      "loocv_pred_ev": 2.769,
+      "loocv_std_ev": 0.068,
+      "loocv_err_ev": -0.081,
+      "within_1sigma": false
+    },
+    {
+      "candidate": "n_butyl",
+      "lit_bde_ref_ev": 2.75,
+      "raw_dft_bde0_ev": 2.931,
+      "raw_err_ev": 0.181,
+      "loocv_pred_ev": 2.828,
+      "loocv_std_ev": 0.068,
+      "loocv_err_ev": 0.078,
+      "within_1sigma": false
+    },
+    {
+      "candidate": "i_propyl",
+      "lit_bde_ref_ev": 2.55,
+      "raw_dft_bde0_ev": 2.713,
+      "raw_err_ev": 0.163,
+      "loocv_pred_ev": 2.527,
+      "loocv_std_ev": 0.068,
+      "loocv_err_ev": -0.023,
+      "within_1sigma": true
+    },
+    {
+      "candidate": "t_butyl",
+      "lit_bde_ref_ev": 2.35,
+      "raw_dft_bde0_ev": 2.55,
+      "raw_err_ev": 0.2,
+      "loocv_pred_ev": 2.307,
+      "loocv_std_ev": 0.07,
+      "loocv_err_ev": -0.043,
+      "within_1sigma": true
+    },
+    {
+      "candidate": "benzyl",
+      "lit_bde_ref_ev": 2.15,
+      "raw_dft_bde0_ev": 2.408,
+      "raw_err_ev": 0.258,
+      "loocv_pred_ev": 2.118,
+      "loocv_std_ev": 0.075,
+      "loocv_err_ev": -0.032,
+      "within_1sigma": true
+    },
+    {
+      "candidate": "allyl",
+      "lit_bde_ref_ev": 2.0,
+      "raw_dft_bde0_ev": 2.376,
+      "raw_err_ev": 0.376,
+      "loocv_pred_ev": 2.127,
+      "loocv_std_ev": 0.077,
+      "loocv_err_ev": 0.127,
+      "within_1sigma": false
+    }
+  ]
+}

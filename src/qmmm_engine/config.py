@@ -29,6 +29,8 @@ class QMOracleConfig:
     mm_cutoff_angstrom: float = 18.0
     mm_charge_blur_angstrom: float = 0.85
     max_scf_cycles: int = 120
+    enable_pcm_screening: bool = True
+    dielectric_eps: float = 2.25
 
 
 @dataclass

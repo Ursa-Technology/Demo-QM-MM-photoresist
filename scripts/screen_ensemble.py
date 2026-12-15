@@ -184,20 +184,29 @@ def run_ligand_ensemble(
     seed: int,
     out_file: Path,
     use_df: bool = False,
+    six_coord: bool = False,
+    dielectric_eps: float | None = None,
 ) -> dict[str, object]:
     name = str(spec["name"])
     smiles = str(spec["smiles"])
     rad_smiles = str(spec["radical_smiles"])
     t_start = time.perf_counter()
 
-    print(f"[Ensemble:{name}] Building molecule ({smiles}) & relaxed fragments...", flush=True)
-    cand = build_molecule_from_smiles(smiles, seed=seed)
+    print(
+        f"[Ensemble:{name}] Building molecule ({smiles}, six_coord={six_coord}, eps={dielectric_eps}) & relaxed fragments...",
+        flush=True,
+    )
+    if six_coord:
+        from run_capped_pi_bdes import build_planar_radical, build_six_coord_sn_core, build_six_coord_sn_parent
+        cand = build_six_coord_sn_parent(smiles, seed=seed)
+        sn_frag = build_six_coord_sn_core()
+        r_frag = build_planar_radical(name, rad_smiles, seed=seed)
+    else:
+        cand = build_molecule_from_smiles(smiles, seed=seed)
+        sn_frag = build_radical_fragment("[Sn](O)(O)O", seed=seed)
+        r_frag = build_radical_fragment(rad_smiles, seed=seed)
     sn_idx, leaving = find_sn_carbon_leaving_group(cand)
     stretched_geoms, bond_lengths = make_stretched_geometries(cand, sn_idx, leaving, STRETCH_GRID)
-
-    # Relaxed isolated fragments for thermodynamic BDE asymptotes: [Sn(OH)3]. + R.
-    sn_frag = build_radical_fragment("[Sn](O)(O)O", seed=seed)
-    r_frag = build_radical_fragment(rad_smiles, seed=seed)
 
     # 1. Vacuum reference energies (computed once per ligand, reused across all pockets!)
     e_vac_0, _, mf_vac_0 = oracle.evaluate_single_point(cand, charge=0, spin=0, basis_override=basis, method_override=method, use_density_fit=use_df)
@@ -302,7 +311,13 @@ def run_ligand_ensemble(
 
         # Embedded neutral
         e_emb_0, conv_0, _ = oracle.evaluate_embedded_only(
-            _place_in_pocket(cand), charge=0, spin=0, basis_override=basis, method_override=method, use_density_fit=use_df
+            _place_in_pocket(cand),
+            charge=0,
+            spin=0,
+            basis_override=basis,
+            method_override=method,
+            use_density_fit=use_df,
+            dielectric_eps=dielectric_eps,
         )
 
         # Embedded +1 hole 6-point stretch
@@ -311,7 +326,14 @@ def run_ligand_ensemble(
         dm_h = None
         for g in stretched_geoms:
             e_h, c_h, mf_h = oracle.evaluate_embedded_only(
-                _place_in_pocket(g), charge=+1, spin=1, basis_override=basis, method_override=method, use_density_fit=use_df, dm0=dm_h
+                _place_in_pocket(g),
+                charge=+1,
+                spin=1,
+                basis_override=basis,
+                method_override=method,
+                use_density_fit=use_df,
+                dielectric_eps=dielectric_eps,
+                dm0=dm_h,
             )
             emb_hole_e.append(e_h)
             hole_convs.append(c_h)
@@ -323,7 +345,14 @@ def run_ligand_ensemble(
         dm_d = None
         for g in stretched_geoms:
             e_d, c_d, mf_d = oracle.evaluate_embedded_only(
-                _place_in_pocket(g), charge=-1, spin=1, basis_override=basis, method_override=method, use_density_fit=use_df, dm0=dm_d
+                _place_in_pocket(g),
+                charge=-1,
+                spin=1,
+                basis_override=basis,
+                method_override=method,
+                use_density_fit=use_df,
+                dielectric_eps=dielectric_eps,
+                dm0=dm_d,
             )
             emb_dea_e.append(e_d)
             dea_convs.append(c_d)
@@ -439,6 +468,8 @@ def main() -> None:
     parser.add_argument("--n-pockets", type=int, default=16)
     parser.add_argument("--ligand-index", type=int, default=-1, help="0..7 for SLURM array; -1 runs all 8.")
     parser.add_argument("--use-density-fit", action="store_true", help="Enable RI/density-fitting for speedup.")
+    parser.add_argument("--six-coord", action="store_true", help="Use sterically saturated 6-coord R-Sn(OH)3(H2O)2 + planar sp2 radicals.")
+    parser.add_argument("--dielectric-eps", type=float, default=0.0, help="Optical dielectric eps for C-PCM + ECC screening (<=1 disables).")
     parser.add_argument("--out-dir", type=str, default="artifacts/ensemble_screening")
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
@@ -456,11 +487,19 @@ def main() -> None:
         co2_fraction=cfg.system.ambient_co2_fraction,
         seed=args.seed,
     )
+    if args.dielectric_eps > 1.0 or args.six_coord:
+        from ase.optimize import FIRE
+        from qmmm_engine.core.potentials import AnalyticalRepulsionCalculator
+        film.atoms.calc = AnalyticalRepulsionCalculator()
+        FIRE(film.atoms, logfile=None).run(fmax=0.6, steps=25)
+        film.atoms.calc = None
     oracle = QMMMOracle(cfg.qm_oracle)
+    eps_val = args.dielectric_eps if args.dielectric_eps > 1.0 else None
     print(
         f"[Ensemble] Film={cfg.system.n_cages_film} cages ({len(film.atoms)} atoms, "
         f"{film.density_g_cm3:.2f} g/cm3) | backend={oracle.active_backend} | "
-        f"{args.method}/{args.basis} | n_pockets={args.n_pockets} | df={args.use_density_fit}",
+        f"{args.method}/{args.basis} | n_pockets={args.n_pockets} | df={args.use_density_fit} "
+        f"| six_coord={args.six_coord} | eps={eps_val}",
         flush=True,
     )
 
@@ -483,6 +522,8 @@ def main() -> None:
             seed=args.seed,
             out_file=out_file,
             use_df=args.use_density_fit,
+            six_coord=args.six_coord,
+            dielectric_eps=eps_val,
         )
 
 

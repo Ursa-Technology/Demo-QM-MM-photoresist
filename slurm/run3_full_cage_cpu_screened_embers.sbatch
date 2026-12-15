@@ -7,7 +7,7 @@
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=16
-#SBATCH --mem=64G
+#SBATCH --mem=96G
 #SBATCH --time=03:00:00
 #SBATCH --output=logs/%x-%A_%a.out
 #SBATCH --error=logs/%x-%A_%a.err
@@ -20,8 +20,10 @@ mkdir -p logs artifacts/full_cage_gate01_screened_cpu
 export OMP_NUM_THREADS="${SLURM_CPUS_PER_TASK:-16}"
 export OPENBLAS_NUM_THREADS=1
 export MKL_NUM_THREADS=1
-export PYSCF_MAX_MEMORY=52000
-export PYSCF_TMPDIR="${TMPDIR:-/tmp}"
+export PYSCF_MAX_MEMORY=72000
+export PYSCF_TMPDIR="/storage/scratch1/6/skumar845/tmp_pyscf/${SLURM_JOB_ID}"
+mkdir -p "${PYSCF_TMPDIR}"
+trap 'rm -rf "${PYSCF_TMPDIR}"' EXIT
 
 cp -n artifacts/full_cage_gate01_cpu/relaxed_busn12_*.xyz artifacts/full_cage_gate01_screened_cpu/ 2>/dev/null || true
 

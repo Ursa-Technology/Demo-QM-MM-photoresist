@@ -220,8 +220,8 @@ def run_variant(
 
     print(
         f"[FullCage:{vname}] QM atoms={len(part.qm_atoms)} | MM charges={len(part.mm_coords_angstrom)} "
-        f"| Film={len(film.atoms)} atoms ({film.density_g_cm3:.2f} g/cm3) | backend={oracle.active_backend} "
-        f"| {method}/{basis} (RI-DF)",
+        f"| V_cav={part.cavity_potential_v:+.4f} V | Film={len(film.atoms)} atoms ({film.density_g_cm3:.2f} g/cm3) "
+        f"| backend={oracle.active_backend} | {method}/{basis} (RI-DF, C-PCM eps={dielectric_eps})",
         flush=True,
     )
 
@@ -353,6 +353,8 @@ def run_variant(
         "basis": basis,
         "n_qm_atoms": int(len(part.qm_atoms)),
         "n_mm_charges": int(len(part.mm_coords_angstrom)),
+        "cavity_potential_v": part.cavity_potential_v,
+        "dielectric_eps": dielectric_eps,
         "n_film_atoms": int(len(film.atoms)),
         "film_density_g_cm3": round(film.density_g_cm3, 3),
         "converged": {"neutral": res_0["converged"], "cation": res_p["converged"], "anion": res_m["converged"]},
@@ -383,7 +385,7 @@ def main() -> None:
     parser.add_argument("--variant-index", type=int, default=-1, help="0=OH, 1=OAc, 2=OTf, 3=OH_H2O_CO2; -1=all")
     parser.add_argument("--n-cages-film", type=int, default=64)
     parser.add_argument("--max-opt-steps", type=int, default=50)
-    parser.add_argument("--dielectric-eps", type=float, default=2.3, help="Optical dielectric eps for C-PCM + ECC screening (<=1 disables).")
+    parser.add_argument("--dielectric-eps", type=float, default=2.25, help="Optical dielectric eps for C-PCM + ECC screening (<=1 disables).")
     parser.add_argument("--out-dir", type=str, default="artifacts/full_cage_gate01")
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()

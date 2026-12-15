@@ -1,9 +1,10 @@
-"""Electrostatic-Embedding QM/MM Oracle using PySCF / GPU4PySCF with Gaussian-blurred MM charges."""
+"""Electrostatic-Embedding QM/MM Oracle using PySCF / GPU4PySCF with whole-cluster neutral
+Gaussian-blurred MM charges and C-PCM optical dielectric screening.
+"""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
-import gc
 import os
 import numpy as np
 from scipy.special import erf
@@ -18,12 +19,15 @@ from .potentials import estimate_mm_charges
 HARTREE_TO_EV = 27.211386245988
 BOHR_TO_ANGSTROM = 0.529177210903
 HARTREE_PER_BOHR_TO_EV_PER_A = HARTREE_TO_EV / BOHR_TO_ANGSTROM
+COULOMB_EV_A_PER_E2 = 14.39964547842567  # e^2 / (4*pi*eps0) in eV*A (== V*A/e)
 HEAVY_ECP_ELEMENTS = {"Sn", "Hf", "Zr", "Ta", "Ru", "Mo", "In", "Sb"}
 
 
 @dataclass
 class QMMMPartition:
-    """Spatial partition of an AmorphousFilm into a QM reactive core and damped MM bath."""
+    """Spatial partition of an AmorphousFilm into a whole-cluster QM core and
+    whole-cluster neutral damped MM bath.
+    """
 
     qm_atoms: Atoms
     qm_indices: np.ndarray
@@ -31,6 +35,7 @@ class QMMMPartition:
     mm_charges_e: np.ndarray
     mm_radii_angstrom: np.ndarray
     center_angstrom: np.ndarray
+    cavity_potential_v: float = 0.0
 
 
 @dataclass
@@ -42,6 +47,62 @@ class QMMMResult:
     homo_lumo_gap_ev: float | None = None
     qm_forces_ev_a: np.ndarray | None = None
     mulliken_charges: np.ndarray | None = None
+    cavity_potential_v: float = 0.0
+
+
+def _min_image(disp: np.ndarray, cell: np.ndarray | None) -> np.ndarray:
+    if cell is None:
+        return disp
+    out = disp.copy()
+    for ax in range(3):
+        if cell[ax] > 0.0:
+            out[..., ax] -= cell[ax] * np.round(out[..., ax] / cell[ax])
+    return out
+
+
+def compute_cavity_potential_v(
+    center_angstrom: np.ndarray,
+    mm_coords_angstrom: np.ndarray,
+    mm_charges_e: np.ndarray,
+    mm_radii_angstrom: np.ndarray | None = None,
+) -> float:
+    """Compute the static MM electrostatic potential (in Volts) at center_angstrom."""
+    if len(mm_charges_e) == 0:
+        return 0.0
+    r = np.linalg.norm(mm_coords_angstrom - np.asarray(center_angstrom, dtype=float), axis=1)
+    valid = r > 1e-6
+    if not np.any(valid):
+        return 0.0
+    r_v = r[valid]
+    q_v = mm_charges_e[valid]
+    if mm_radii_angstrom is not None and len(mm_radii_angstrom) == len(mm_charges_e):
+        sig = np.maximum(mm_radii_angstrom[valid], 1e-3)
+        factor = erf(r_v / sig) / r_v
+    else:
+        factor = 1.0 / r_v
+    return float(COULOMB_EV_A_PER_E2 * np.sum(q_v * factor))
+
+
+def _group_ambient_molecules(cluster_ids: np.ndarray, roles: list[str]) -> list[np.ndarray]:
+    """Group interstitial ambient H2O / CO2 atoms (cluster_id == -1) into whole molecules."""
+    amb_idx = np.where(cluster_ids < 0)[0]
+    mols: list[np.ndarray] = []
+    ptr = 0
+    while ptr < len(amb_idx):
+        i0 = amb_idx[ptr]
+        r0 = roles[i0] if i0 < len(roles) else ""
+        if (
+            r0 in ("h2o", "co2")
+            and ptr + 2 < len(amb_idx)
+            and roles[amb_idx[ptr + 1]] == r0
+            and roles[amb_idx[ptr + 2]] == r0
+        ):
+            mols.append(amb_idx[ptr : ptr + 3])
+            ptr += 3
+        else:
+            mols.append(amb_idx[ptr : ptr + 1])
+            ptr += 1
+    return mols
 
 
 def partition_qmmm_region(
@@ -52,70 +113,135 @@ def partition_qmmm_region(
     mm_charge_blur_angstrom: float = 0.85,
     target_cluster_id: int | None = None,
 ) -> QMMMPartition:
-    """Extract whole clusters/molecules inside the QM zone (preventing broken covalent bonds)
-    and wrap surrounding MM atoms via minimum-image convention around center_angstrom.
+    """Extract whole clusters/molecules inside the QM zone and include surrounding MM
+    clusters WHOLE (wrapped consistently per cluster center, never sliced at the spherical
+    cutoff) with exact per-cluster neutrality (sum q = 0 per cage and per H2O/CO2).
+
+    Eliminates cut-boundary surface-dipole artifacts (+6 V spurious cavity shifts).
     """
     pos = film.atoms.get_positions().copy()
     cell = film.atoms.cell.lengths() if np.any(film.atoms.pbc) else None
     center = np.asarray(center_angstrom, dtype=float)
+    syms = film.atoms.get_chemical_symbols()
+    all_charges = estimate_mm_charges(film.atoms, film.roles)
+    cids = film.cluster_ids
 
-    # Minimum-image displacement relative to center
-    disp = pos - center
-    if cell is not None:
-        for ax in range(3):
-            disp[:, ax] -= cell[ax] * np.round(disp[:, ax] / cell[ax])
-    shifted_pos = center + disp
-    dists = np.linalg.norm(disp, axis=1)
+    n_cages = len(film.cage_centers_angstrom)
+    cage_disps = (
+        _min_image(film.cage_centers_angstrom - center, cell)
+        if n_cages > 0
+        else np.empty((0, 3), dtype=float)
+    )
+    cage_dists = np.linalg.norm(cage_disps, axis=1) if n_cages > 0 else np.empty(0, dtype=float)
 
-    # Whole-cluster inclusion rule to avoid slicing covalent Sn-O or C-C bonds
+    # 1. Select whole QM clusters
     if target_cluster_id is not None:
         qm_cids = {int(target_cluster_id)}
     else:
-        near_mask = dists <= qm_radius_angstrom
-        qm_cids = {int(c) for c in film.cluster_ids[near_mask] if c >= 0}
-        if not qm_cids and len(film.cage_centers_angstrom) > 0:
-            cage_disp = film.cage_centers_angstrom - center
-            if cell is not None:
-                for ax in range(3):
-                    cage_disp[:, ax] -= cell[ax] * np.round(cage_disp[:, ax] / cell[ax])
-            qm_cids = {int(np.argmin(np.linalg.norm(cage_disp, axis=1)))}
+        atom_disp = _min_image(pos - center, cell)
+        atom_dists = np.linalg.norm(atom_disp, axis=1)
+        near_mask = atom_dists <= qm_radius_angstrom
+        qm_cids = {int(c) for c in cids[near_mask] if c >= 0}
+        if not qm_cids and n_cages > 0:
+            qm_cids = {int(np.argmin(cage_dists))}
 
-    qm_mask = np.isin(film.cluster_ids, list(qm_cids))
-    # Also include tiny ambient H2O/CO2 molecules strictly within qm_radius_angstrom
-    ambient_near = (film.cluster_ids == -1) & (dists <= min(qm_radius_angstrom, 4.5))
-    qm_mask = qm_mask | ambient_near
+    qm_indices_list: list[int] = []
+    qm_pos_list: list[np.ndarray] = []
 
-    mm_mask = (~qm_mask) & (dists <= mm_cutoff_angstrom)
+    # Wrap each QM cluster consistently relative to its own cage center
+    for cid in sorted(qm_cids):
+        idx = np.where(cids == cid)[0]
+        if len(idx) == 0:
+            continue
+        if 0 <= cid < n_cages:
+            c_ref = film.cage_centers_angstrom[cid]
+            c_wrapped = center + cage_disps[cid]
+            rel = _min_image(pos[idx] - c_ref, cell)
+            w_pos = c_wrapped + rel
+        else:
+            w_pos = center + _min_image(pos[idx] - center, cell)
+        qm_indices_list.extend(idx.tolist())
+        qm_pos_list.append(w_pos)
 
-    qm_indices = np.where(qm_mask)[0]
-    mm_indices = np.where(mm_mask)[0]
+    # Whole interstitial ambient molecules (H2O/CO2): assign to QM (if very close and no target_cluster_id)
+    # or to MM (whole & individually neutral if within mm_cutoff_angstrom)
+    amb_mols = _group_ambient_molecules(cids, film.roles)
+    mm_pos_list: list[np.ndarray] = []
+    mm_q_list: list[np.ndarray] = []
 
-    syms = film.atoms.get_chemical_symbols()
+    for mol_idx in amb_mols:
+        anchor = pos[mol_idx[0]]
+        a_disp = _min_image(anchor - center, cell)
+        a_dist = float(np.linalg.norm(a_disp))
+        rel = _min_image(pos[mol_idx] - anchor, cell)
+        w_pos = (center + a_disp) + rel
+        if target_cluster_id is None and a_dist <= min(qm_radius_angstrom, 4.5):
+            qm_indices_list.extend(mol_idx.tolist())
+            qm_pos_list.append(w_pos)
+        elif a_dist > 4.5 and a_dist <= mm_cutoff_angstrom:
+            q_mol = all_charges[mol_idx].copy()
+            if len(q_mol) > 0:
+                q_mol -= q_mol.mean()
+            mm_pos_list.append(w_pos)
+            mm_q_list.append(q_mol)
+
+    # 2. Include surrounding non-QM cages WHOLE when cage center <= mm_cutoff_angstrom
+    mm_cage_ids = [
+        cid for cid in range(n_cages)
+        if cid not in qm_cids and float(cage_dists[cid]) <= mm_cutoff_angstrom
+    ]
+    # Fallback for small test boxes where cutoff < nearest cage spacing: include nearest whole neighbor cage
+    if not mm_cage_ids and not mm_pos_list and n_cages > len(qm_cids):
+        other_cids = [cid for cid in range(n_cages) if cid not in qm_cids]
+        nearest_cid = min(other_cids, key=lambda c: float(cage_dists[c]))
+        mm_cage_ids = [nearest_cid]
+
+    for cid in mm_cage_ids:
+        idx = np.where(cids == cid)[0]
+        if len(idx) == 0:
+            continue
+        c_ref = film.cage_centers_angstrom[cid]
+        c_wrapped = center + cage_disps[cid]
+        rel = _min_image(pos[idx] - c_ref, cell)
+        w_pos = c_wrapped + rel
+        q_cage = all_charges[idx].copy()
+        if len(q_cage) > 0:
+            q_cage -= q_cage.mean()
+        mm_pos_list.append(w_pos)
+        mm_q_list.append(q_cage)
+
+    qm_indices = np.array(qm_indices_list, dtype=int)
+    qm_positions = np.vstack(qm_pos_list) if qm_pos_list else np.empty((0, 3), dtype=float)
     qm_atoms = Atoms(
         symbols=[syms[i] for i in qm_indices],
-        positions=shifted_pos[qm_indices],
+        positions=qm_positions,
     )
 
-    all_charges = estimate_mm_charges(film.atoms, film.roles)
-    mm_charges = all_charges[mm_indices].copy()
-    if len(mm_charges) > 0:
-        # Neutralize finite MM shell so net external charge does not bias IP/EA
-        mm_charges -= mm_charges.mean()
+    if mm_pos_list:
+        mm_coords = np.vstack(mm_pos_list)
+        mm_charges = np.concatenate(mm_q_list)
+    else:
+        mm_coords = np.empty((0, 3), dtype=float)
+        mm_charges = np.empty(0, dtype=float)
 
-    mm_radii = np.full(len(mm_indices), mm_charge_blur_angstrom, dtype=float)
+    mm_radii = np.full(len(mm_charges), mm_charge_blur_angstrom, dtype=float)
+    v_cav = compute_cavity_potential_v(center, mm_coords, mm_charges, mm_radii)
 
     return QMMMPartition(
         qm_atoms=qm_atoms,
         qm_indices=qm_indices,
-        mm_coords_angstrom=shifted_pos[mm_indices],
+        mm_coords_angstrom=mm_coords,
         mm_charges_e=mm_charges,
         mm_radii_angstrom=mm_radii,
         center_angstrom=center,
+        cavity_potential_v=round(v_cav, 4),
     )
 
 
 class QMMMOracle:
-    """Runs vacuum QM and Gaussian-blurred Electrostatic QM/MM via PySCF or GPU4PySCF."""
+    """Runs vacuum QM and polarizable C-PCM + Gaussian-blurred whole-cluster Electrostatic QM/MM
+    via PySCF or GPU4PySCF.
+    """
 
     def __init__(self, cfg: QMOracleConfig) -> None:
         self.cfg = cfg
@@ -138,6 +264,13 @@ class QMMMOracle:
     @property
     def active_backend(self) -> str:
         return "gpu4pyscf" if self._use_gpu else "pyscf"
+
+    def _resolve_dielectric_eps(self, dielectric_eps: float | None) -> float | None:
+        if dielectric_eps is not None:
+            return float(dielectric_eps) if float(dielectric_eps) > 1.0 else None
+        if self.cfg.enable_pcm_screening and float(self.cfg.dielectric_eps) > 1.0:
+            return float(self.cfg.dielectric_eps)
+        return None
 
     def _build_mol(self, atoms: Atoms, charge: int = 0, spin: int = 0, basis_override: str | None = None) -> gto.Mole:
         basis_name = basis_override or self.cfg.basis
@@ -193,6 +326,7 @@ class QMMMOracle:
                 mf = mf.density_fit()
 
         mf.max_cycle = self.cfg.max_scf_cycles
+        mf.chkfile = None
         if mol.natm >= 40:
             mf.conv_tol = 1e-6
             mf.level_shift = 0.25 if is_open else 0.10
@@ -202,17 +336,29 @@ class QMMMOracle:
             mf.conv_tol = 1e-7
         return mf
 
+    def _attach_pcm(self, mf, eps: float):
+        """Attach C-PCM optical dielectric reaction field to mf."""
+        mf_pcm = mf.PCM()
+        mf_pcm.with_solvent.method = "C-PCM"
+        mf_pcm.with_solvent.eps = float(eps)
+        if mf_pcm.mol.natm >= 40:
+            mf_pcm.with_solvent.lebedev_order = 17
+        return mf_pcm
+
     def _attach_mm_charges(
         self,
         mf,
         partition: QMMMPartition,
         dielectric_eps: float | None = None,
     ):
+        eff_eps = self._resolve_dielectric_eps(dielectric_eps)
         mm_charges = partition.mm_charges_e
-        if dielectric_eps is not None and dielectric_eps > 1.0:
-            # Electronic Continuum Correction (ECC): screen bare MM point charges by 1/eps_inf
-            # while PCM provides the self-consistent electronic polarization response.
-            mm_charges = mm_charges / float(dielectric_eps)
+        if eff_eps is not None:
+            # Attach C-PCM electronic polarization reaction field BEFORE MM charges,
+            # and apply Electronic Continuum Correction (ECC: 1/eps_opt) to bare MM charges
+            # to avoid double-counting electronic screening.
+            mf = self._attach_pcm(mf, eff_eps)
+            mm_charges = mm_charges / float(eff_eps)
 
         if self._use_gpu:
             from gpu4pyscf.qmmm import itrf as gpu_qmmm
@@ -240,10 +386,6 @@ class QMMMOracle:
                     return nuc
 
                 mf_emb.energy_nuc = _gaussian_energy_nuc
-            if dielectric_eps is not None and dielectric_eps > 1.0:
-                mf_emb = mf_emb.PCM()
-                mf_emb.with_solvent.method = "C-PCM"
-                mf_emb.with_solvent.eps = float(dielectric_eps)
             return mf_emb
 
         mf_emb = pyscf_qmmm.mm_charge(
@@ -253,10 +395,6 @@ class QMMMOracle:
             radii=partition.mm_radii_angstrom,
             unit="Angstrom",
         )
-        if dielectric_eps is not None and dielectric_eps > 1.0:
-            mf_emb = mf_emb.PCM()
-            mf_emb.with_solvent.method = "C-PCM"
-            mf_emb.with_solvent.eps = float(dielectric_eps)
         return mf_emb
 
     def _run_scf(self, mf, dm0=None) -> tuple[float, object]:
@@ -269,7 +407,6 @@ class QMMMOracle:
             e = float(mf.kernel())
         if not mf.converged:
             if self._use_gpu and mf.mol.natm >= 40:
-                # Avoid 2+ hour 2nd-order GPU Newton stalls on 200-atom cages; use damped level-shifted DIIS
                 mf.level_shift = 0.50
                 mf.damp = 0.40
                 mf.max_cycle = max(int(mf.max_cycle), 160)
@@ -309,11 +446,15 @@ class QMMMOracle:
         dielectric_eps: float | None = None,
         dm0=None,
     ) -> tuple[float, bool, object]:
-        """Run only the MM-embedded QM/MM SCF (ideal for multi-pocket averaging with cached vacuum)."""
+        """Run only the MM + C-PCM embedded QM/MM SCF (ideal for multi-pocket averaging)."""
         mol = self._build_mol(partition.qm_atoms, charge=charge, spin=spin, basis_override=basis_override)
         mf = self._make_mf(mol, method_override=method_override, use_density_fit=use_density_fit)
         if len(partition.mm_coords_angstrom) > 0:
             mf = self._attach_mm_charges(mf, partition, dielectric_eps=dielectric_eps)
+        else:
+            eff_eps = self._resolve_dielectric_eps(dielectric_eps)
+            if eff_eps is not None:
+                mf = self._attach_pcm(mf, eff_eps)
         e_qmmm, mf = self._run_scf(mf, dm0=dm0)
         return e_qmmm, bool(mf.converged), mf
 
@@ -328,22 +469,26 @@ class QMMMOracle:
         use_density_fit: bool = False,
         dielectric_eps: float | None = None,
     ) -> QMMMResult:
-        """Compute vacuum QM energy, MM-embedded QM/MM energy, and optional analytical forces."""
+        """Compute vacuum QM energy, polarizable MM-embedded QM/MM energy, and optional forces."""
         mol = self._build_mol(partition.qm_atoms, charge=charge, spin=spin, basis_override=basis_override)
 
         # 1. Vacuum reference
         mf_vac = self._make_mf(mol, method_override=method_override, use_density_fit=use_density_fit)
         e_vac, mf_vac = self._run_scf(mf_vac)
 
-        # 2. Gaussian-blurred Electrostatic QM/MM (with optional C-PCM electronic dielectric screening)
-        if len(partition.mm_coords_angstrom) > 0:
+        # 2. C-PCM + Gaussian-blurred Whole-Cluster Electrostatic QM/MM
+        eff_eps = self._resolve_dielectric_eps(dielectric_eps)
+        if len(partition.mm_coords_angstrom) > 0 or eff_eps is not None:
             dm_init = None
             try:
                 dm_init = mf_vac.make_rdm1()
             except Exception:
                 dm_init = None
             mf_emb = self._make_mf(mol, method_override=method_override, use_density_fit=use_density_fit)
-            mf_emb = self._attach_mm_charges(mf_emb, partition, dielectric_eps=dielectric_eps)
+            if len(partition.mm_coords_angstrom) > 0:
+                mf_emb = self._attach_mm_charges(mf_emb, partition, dielectric_eps=dielectric_eps)
+            elif eff_eps is not None:
+                mf_emb = self._attach_pcm(mf_emb, eff_eps)
             e_qmmm, mf_emb = self._run_scf(mf_emb, dm0=dm_init)
             converged = bool(mf_vac.converged and mf_emb.converged)
             active_mf = mf_emb
@@ -377,6 +522,7 @@ class QMMMOracle:
             converged=converged,
             homo_lumo_gap_ev=gap_ev,
             qm_forces_ev_a=forces_ev_a,
+            cavity_potential_v=partition.cavity_potential_v,
         )
 
     def compute_vertical_ip_ea(
@@ -384,17 +530,35 @@ class QMMMOracle:
         partition: QMMMPartition,
         basis_override: str | None = None,
         method_override: str | None = None,
+        use_density_fit: bool = False,
+        dielectric_eps: float | None = None,
     ) -> dict[str, float]:
         """Compute Vertical Ionization Potential (IP) and Electron Affinity (EA) in vacuum vs. film."""
-        res_0 = self.evaluate_embedded(partition, charge=0, spin=0, basis_override=basis_override, method_override=method_override)
-        res_p = self.evaluate_embedded(partition, charge=+1, spin=1, basis_override=basis_override, method_override=method_override)
-        res_m = self.evaluate_embedded(partition, charge=-1, spin=1, basis_override=basis_override, method_override=method_override)
+        res_0 = self.evaluate_embedded(
+            partition, charge=0, spin=0, basis_override=basis_override,
+            method_override=method_override, use_density_fit=use_density_fit, dielectric_eps=dielectric_eps,
+        )
+        res_p = self.evaluate_embedded(
+            partition, charge=+1, spin=1, basis_override=basis_override,
+            method_override=method_override, use_density_fit=use_density_fit, dielectric_eps=dielectric_eps,
+        )
+        res_m = self.evaluate_embedded(
+            partition, charge=-1, spin=1, basis_override=basis_override,
+            method_override=method_override, use_density_fit=use_density_fit, dielectric_eps=dielectric_eps,
+        )
 
+        vip_vac = (res_p.qm_energy_hartree - res_0.qm_energy_hartree) * HARTREE_TO_EV
+        vip_qmmm = (res_p.qmmm_energy_hartree - res_0.qmmm_energy_hartree) * HARTREE_TO_EV
+        vea_vac = (res_0.qm_energy_hartree - res_m.qm_energy_hartree) * HARTREE_TO_EV
+        vea_qmmm = (res_0.qmmm_energy_hartree - res_m.qmmm_energy_hartree) * HARTREE_TO_EV
         return {
-            "vip_vacuum_ev": (res_p.qm_energy_hartree - res_0.qm_energy_hartree) * HARTREE_TO_EV,
-            "vip_qmmm_ev": (res_p.qmmm_energy_hartree - res_0.qmmm_energy_hartree) * HARTREE_TO_EV,
-            "vea_vacuum_ev": (res_0.qm_energy_hartree - res_m.qm_energy_hartree) * HARTREE_TO_EV,
-            "vea_qmmm_ev": (res_0.qmmm_energy_hartree - res_m.qmmm_energy_hartree) * HARTREE_TO_EV,
+            "vip_vacuum_ev": vip_vac,
+            "vip_qmmm_ev": vip_qmmm,
+            "vea_vacuum_ev": vea_vac,
+            "vea_qmmm_ev": vea_qmmm,
+            "gap_vacuum_ev": vip_vac - vea_vac,
+            "gap_qmmm_ev": vip_qmmm - vea_qmmm,
+            "cavity_potential_v": partition.cavity_potential_v,
         }
 
     def scan_bond_cleavage(
@@ -407,6 +571,7 @@ class QMMMOracle:
         stretch_distances_angstrom: tuple[float, ...] = (0.0, 0.4, 0.9, 1.5, 2.2),
         basis_override: str | None = None,
         method_override: str | None = None,
+        dielectric_eps: float | None = None,
     ) -> dict[str, object]:
         """Rigidly translate a leaving ligand group along the anchor->leaving bond vector
         to compute vacuum vs. condensed-phase QM/MM bond-cleavage activation profile.
@@ -435,6 +600,7 @@ class QMMMOracle:
                 mm_charges_e=partition.mm_charges_e,
                 mm_radii_angstrom=partition.mm_radii_angstrom,
                 center_angstrom=partition.center_angstrom,
+                cavity_potential_v=partition.cavity_potential_v,
             )
             res = self.evaluate_embedded(
                 step_part,
@@ -442,6 +608,7 @@ class QMMMOracle:
                 spin=spin,
                 basis_override=basis_override,
                 method_override=method_override,
+                dielectric_eps=dielectric_eps,
             )
             vac_energies.append(res.qm_energy_hartree)
             qmmm_energies.append(res.qmmm_energy_hartree)
