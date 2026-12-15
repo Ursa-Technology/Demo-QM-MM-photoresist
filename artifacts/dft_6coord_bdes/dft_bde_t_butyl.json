@@ -1,0 +1,18 @@
+{
+  "candidate": "t_butyl",
+  "model": "R-Sn(OH)3(H2O)2 (6-coord octahedral cap)",
+  "smiles": "CC(C)(C)[Sn](O)(O)O",
+  "radical_smiles": "C[C](C)C",
+  "exp_sensitivity_rank": 7,
+  "method": "PBE0",
+  "basis": "def2-svp",
+  "vip_vac_dft_ev": 9.3564,
+  "vea_vac_dft_ev": -1.212,
+  "bde_neutral_dft_ev": 2.5503,
+  "bde_neutral_dft_kcal": 58.81,
+  "bde_hole_dft_ev": -0.3532,
+  "hole_channel": "Sn+ + R.",
+  "bde_dea_dft_ev": -1.8177,
+  "dea_channel": "Sn- + R.",
+  "elapsed_s": 694.31
+}

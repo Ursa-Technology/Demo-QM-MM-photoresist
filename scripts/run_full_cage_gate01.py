@@ -162,6 +162,7 @@ def run_variant(
     max_opt_steps: int,
     out_dir: Path,
     seed: int,
+    dielectric_eps: float | None = 2.3,
 ) -> dict[str, object]:
     vname = str(variant["name"])
     t0 = time.perf_counter()
@@ -181,7 +182,7 @@ def run_variant(
         cage_opt, opt_backend = relax_cage_geometry(cage, vname, max_steps=max_opt_steps)
         ase_write(xyz_path, cage_opt)
 
-    # Pack into 64-cage solid film with matching density
+    # Pack into 64-cage solid film with matching density + steric clash relaxation
     film = pack_amorphous_film(
         cage_opt,
         roles,
@@ -191,6 +192,10 @@ def run_variant(
         co2_fraction=cfg.system.ambient_co2_fraction,
         seed=seed,
     )
+    from ase.optimize import FIRE
+    film.atoms.calc = AnalyticalRepulsionCalculator()
+    FIRE(film.atoms, logfile=None).run(fmax=0.6, steps=25)
+    film.atoms.calc = None
     part = partition_qmmm_region(
         film,
         center_angstrom=film.cage_centers_angstrom[0],
@@ -237,7 +242,13 @@ def run_variant(
             print(f"[FullCage:{vname}] Reusing cached stage '{key}'", flush=True)
             return ckpt[key]
         r = oracle.evaluate_embedded(
-            step_part, charge=charge, spin=spin, basis_override=basis, method_override=method, use_density_fit=True
+            step_part,
+            charge=charge,
+            spin=spin,
+            basis_override=basis,
+            method_override=method,
+            use_density_fit=True,
+            dielectric_eps=dielectric_eps,
         )
         rec = {
             "qm_energy_hartree": r.qm_energy_hartree,
@@ -372,6 +383,7 @@ def main() -> None:
     parser.add_argument("--variant-index", type=int, default=-1, help="0=OH, 1=OAc, 2=OTf, 3=OH_H2O_CO2; -1=all")
     parser.add_argument("--n-cages-film", type=int, default=64)
     parser.add_argument("--max-opt-steps", type=int, default=50)
+    parser.add_argument("--dielectric-eps", type=float, default=2.3, help="Optical dielectric eps for C-PCM + ECC screening (<=1 disables).")
     parser.add_argument("--out-dir", type=str, default="artifacts/full_cage_gate01")
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
@@ -394,6 +406,7 @@ def main() -> None:
             max_opt_steps=args.max_opt_steps,
             out_dir=out_dir,
             seed=args.seed,
+            dielectric_eps=args.dielectric_eps if args.dielectric_eps > 1.0 else None,
         )
 
 

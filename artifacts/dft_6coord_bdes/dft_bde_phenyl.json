@@ -1,0 +1,18 @@
+{
+  "candidate": "phenyl",
+  "model": "R-Sn(OH)3(H2O)2 (6-coord octahedral cap)",
+  "smiles": "c1ccccc1[Sn](O)(O)O",
+  "radical_smiles": "[c]1ccccc1",
+  "exp_sensitivity_rank": 1,
+  "method": "PBE0",
+  "basis": "def2-svp",
+  "vip_vac_dft_ev": 9.4432,
+  "vea_vac_dft_ev": -0.7924,
+  "bde_neutral_dft_ev": 3.3691,
+  "bde_neutral_dft_kcal": 77.69,
+  "bde_hole_dft_ev": 0.3789,
+  "hole_channel": "Sn+ + R.",
+  "bde_dea_dft_ev": -0.5793,
+  "dea_channel": "Sn- + R.",
+  "elapsed_s": 803.62
+}

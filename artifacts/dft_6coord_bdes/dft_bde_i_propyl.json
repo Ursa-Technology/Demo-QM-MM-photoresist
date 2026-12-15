@@ -1,0 +1,18 @@
+{
+  "candidate": "i_propyl",
+  "model": "R-Sn(OH)3(H2O)2 (6-coord octahedral cap)",
+  "smiles": "CC(C)[Sn](O)(O)O",
+  "radical_smiles": "C[CH]C",
+  "exp_sensitivity_rank": 5,
+  "method": "PBE0",
+  "basis": "def2-svp",
+  "vip_vac_dft_ev": 9.638,
+  "vea_vac_dft_ev": -1.3227,
+  "bde_neutral_dft_ev": 2.7132,
+  "bde_neutral_dft_kcal": 62.57,
+  "bde_hole_dft_ev": -0.4718,
+  "hole_channel": "Sn+ + R.",
+  "bde_dea_dft_ev": -1.7655,
+  "dea_channel": "Sn- + R.",
+  "elapsed_s": 562.48
+}

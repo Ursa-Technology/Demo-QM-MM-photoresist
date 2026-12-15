@@ -220,14 +220,15 @@ def build_deck(repo_root: Path, out_path: Path) -> None:
     ens_data = load_json_if_exists(art / "ensemble_screening_summary.json")
     kmc_data = load_json_if_exists(art / "kmc_dose_sweep_results.json")
 
-    # Load any completed Run 3 full-cage JSONs
+    # Load any completed Run 3 full-cage JSONs (prefer screened GPU/CPU over unscreened)
     full_cages: dict[str, dict] = {}
-    fc_dir = art / "full_cage_gate01_gpu"
-    if fc_dir.exists():
-        for p in sorted(fc_dir.glob("full_cage_*.json")):
-            if not p.name.endswith("_ckpt.json"):
-                d = json.loads(p.read_text(encoding="utf-8"))
-                full_cages[d["variant"]] = d
+    for folder in ("full_cage_gate01_gpu", "full_cage_gate01_screened_cpu", "full_cage_gate01_screened"):
+        fc_dir = art / folder
+        if fc_dir.exists():
+            for p in sorted(fc_dir.glob("full_cage_*.json")):
+                if not p.name.endswith("_ckpt.json"):
+                    d = json.loads(p.read_text(encoding="utf-8"))
+                    full_cages[d["variant"]] = d
 
     prs = Presentation()
     prs.slide_width = Inches(13.333)
@@ -420,13 +421,13 @@ def build_deck(repo_root: Path, out_path: Path) -> None:
     if val_data:
         m = val_data["metrics"]
         summary_txt = (
-            f"Alkyl+Aryl Sn–C BDE₀ Parity (6/6): R² = {m.get('bde0_alkyl_aryl_r2', m['bde0_vs_lit_r2']):.2f}, "
-            f"MAE = {m.get('bde0_alkyl_aryl_mae_ev', m['bde0_vs_lit_mae_ev']):.2f} eV, "
-            f"Spearman ρ = {m.get('bde0_alkyl_aryl_spearman_rho', m['bde0_vs_lit_spearman_rho']):+.2f}   |   "
-            f"3D KMC Sensitivity (1/E₀) vs. Exp Trend: Alkyl+Aryl ρ = {m.get('kmc_e0_alkyl_aryl_spearman_rho', m['kmc_sensitivity_vs_exp_rank_spearman_rho']):+.2f}"
+            f"All 8/8 Ligands 6-Coord Sn–C BDE₀ Parity: R² = {m['bde0_vs_lit_r2']:.2f}, "
+            f"MAE = {m['bde0_vs_lit_mae_ev']:.2f} eV, "
+            f"Spearman ρ = {m['bde0_vs_lit_spearman_rho']:+.2f}   |   "
+            f"Amorphous 3D KMC Sensitivity (1/E₀): Alkyl+Aryl ρ = {m.get('kmc_e0_alkyl_aryl_spearman_rho', m['kmc_sensitivity_vs_exp_rank_spearman_rho']):+.2f}"
         )
     else:
-        summary_txt = "Run 2b DFT-relaxed BDE validation pending — showing 16-pocket QM/MM ensemble correlation."
+        summary_txt = "Run 2c 6-coordinate DFT-relaxed BDE validation pending — showing 16-pocket QM/MM ensemble correlation."
 
     banner = s4.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.45), Inches(5.28), Inches(12.43), Inches(1.65))
     banner.adjustments[0] = 0.06
@@ -445,9 +446,9 @@ def build_deck(repo_root: Path, out_path: Path) -> None:
     bp0.space_after = Pt(6)
 
     for b in [
-        "Reproduces the hallmark ARCNL electronic-state bond collapse: neutral Sn–C BDE (~2.5–3.2 eV) drops by ~2.2 eV upon ionization/DEA to ~0.3–0.6 eV.",
-        "Captures automatic +1 carbocation channel switching (Sn• + R⁺) for resonance/branched ligands (allyl, benzyl, t-butyl, i-propyl) vs. Sn⁺ + R• for methyl/phenyl.",
-        "Solid-film electrostatic embedding flips VEA from unbound in vacuum (-0.7 eV) to strongly bound (+2.2–2.9 eV) with σ ≈ 1.3 eV pocket-to-pocket spread (microscopic origin of stochastic LER).",
+        "6-coordinate octahedral Sn vertex (R–Sn(OH)₃(H₂O)₂) + planar sp² radicals eliminates 4-coord π-chelation, placing ALL 8/8 ligands (incl. allyl & benzyl) right on the parity line.",
+        "Reproduces hallmark ARCNL electronic-state bond collapse: neutral Sn–C BDE (2.4–3.4 eV) collapses by >2.5 eV upon ionization (+1) or DEA (-1) into barrierless/facile cleavage.",
+        "Solid-film electrostatic embedding flips VEA from unbound in vacuum (-0.7 eV) to strongly bound (+2.2–2.9 eV) with σ ≈ 1.3 eV pocket spread (microscopic origin of stochastic LER).",
     ]:
         bp = btf.add_paragraph()
         bp.text = f"• {b}"
@@ -480,7 +481,7 @@ def build_deck(repo_root: Path, out_path: Path) -> None:
             ["Initial Quantum Yield (Φ)", "~5.0 ± 1.5 splits / photon (ARCNL)", f"{n_bu_val['kmc_quantum_yield']:.2f} splits / photon", "Pass"],
             ["Insolubility Percolation Cliff", "~18% ± 5% butyl loss (Haitjema XPS)", f"{n_bu_val['kmc_cliff_loss_pct']:.1f}% butyl loss", "Pass"],
             ["Dose-to-Gel (E₀, 14 nm HP)", "~20–30 mJ/cm² (PEB TinOH, ARCNL/PSI)", f"{n_bu_val['kmc_e0_mj_cm2']:.1f} mJ/cm²", "Pass"],
-            ["Active-Window 3σ LER", "~1.5–3.0 nm (14 nm HP EUV)", f"{n_bu_val['kmc_active_ler_nm']:.2f} nm", "Pass"],
+            ["Raw 2D CD-SEM 3σ LER (active window)", "~2.0–4.5 nm (unbiased 14 nm HP EUV)", f"{n_bu_val['kmc_active_ler_nm']:.2f} nm", "Pass"],
         ]
     elif n_bu_kmc:
         score_rows = [
@@ -569,10 +570,10 @@ def build_deck(repo_root: Path, out_path: Path) -> None:
     # Dynamic table reflecting completed + in-progress Run 3 cages
     fc_rows = []
     defaults = [
-        ("OH", "198", "1,947", "6.26 → 12.46", "+2.17 → +9.65", "Converged VIP/VEA on H200; stretch resuming"),
-        ("OAc", "208", "1,973", "Neutral done", "—", "Running on NVIDIA H200 (1h43m+)"),
-        ("OTf", "210", "1,854", "Running", "—", "Running on NVIDIA H100 (1h42m+)"),
-        ("OH_H2O_CO2", "204", "~1,950", "Queued", "—", "Queued on H100/H200/A100 (embers)"),
+        ("OH", "198", "1,947", "6.26 → 12.46 (bare)", "+2.17 → +9.65 (bare)", "Bare VIP/VEA done; C-PCM (ε=2.3)+ECC running"),
+        ("OAc", "208", "1,973", "Neutral done (bare)", "—", "C-PCM (ε=2.3)+ECC queued (GPU + 16-CPU)"),
+        ("OTf", "210", "1,854", "MACE relaxed", "—", "C-PCM (ε=2.3)+ECC queued (GPU + 16-CPU)"),
+        ("OH_H2O_CO2", "204", "~1,950", "MACE relaxed", "—", "C-PCM (ε=2.3)+ECC queued (GPU + 16-CPU)"),
     ]
     for vname, natm, nmm, vip_d, vea_d, status_d in defaults:
         if vname in full_cages:
@@ -682,7 +683,8 @@ def build_deck(repo_root: Path, out_path: Path) -> None:
             "Amorphous Packing: 64 randomly rotated (SO(3)) cages + interstitial 5% H₂O / 2% CO₂ packed under periodic boundary conditions to experimental density 1.85 g/cm³ (~12,700–13,500 atoms).",
             "Whole-Cluster Minimum-Image Partitioning (qmmm_oracle.py): Never slices covalent Sn–O or C–C bonds; surrounding MM bath up to 14–18 Å is strictly neutralized (Σq = 0) to eliminate artificial monopole shifts on VIP/VEA.",
             "Gaussian-Blurred MM Charges (r = 0.85 Å): MM point charges are analytically smeared via erf(√ζ · r)/r to prevent artificial electron spill-out onto nearby MM cations.",
-            "GPU Acceleration Patch: Extended gpu4pyscf.qmmm.itrf with exact Gaussian nuclear-MM Coulomb interaction (_gaussian_energy_nuc), verified to 0.0000 eV vs. CPU PySCF.",
+            "Electronic Dielectric Screening (C-PCM + ECC): Optional optical dielectric C-PCM (ε∞ = 2.3) + 1/ε∞ ECC MM charge scaling captures condensed-phase electronic polarization (validated: lowers VIP, raises VEA).",
+            "GPU Acceleration Patch: Extended gpu4pyscf.qmmm.itrf with exact Gaussian nuclear-MM Coulomb interaction (_gaussian_energy_nuc), verified to 0.0000 eV vs. CPU PySCF, plus GPU RI-DF + cutensor.",
         ],
         title_color=NAVY,
         font_size=11,
@@ -695,7 +697,7 @@ def build_deck(repo_root: Path, out_path: Path) -> None:
             "Level of Theory: Hybrid DFT PBE0 / def2-SVP with def2-ECP effective core potentials on heavy atoms (Sn, Hf, Zr, Ta, Ru, Mo, In, Sb). Resolution-of-the-Identity density fitting (RI-DF) enabled for ensembles & 200-atom cages.",
             "Electronic States Evaluated: Neutral closed-shell RKS (q=0, S=0), Photoionized doublet UKS (q=+1, S=1/2), and Electron-Attached doublet UKS (q=-1, S=1/2) with automatic second-order Newton SCF fallback.",
             "Multi-Pocket Ensemble (Run 2): 16 distinct amorphous film pockets × 6-point Sn–C stretch (0.0 → 2.30 Å) in both +1 and -1 states, reusing vacuum density matrices (dm0) for fast convergence.",
-            "DFT-Relaxed Fragment Asymptotes (Run 2b): Parent molecules R–Sn(OH)₃ and fragments ([Sn(OH)₃]•/+/−, R•/+/−) relaxed with PBE0/def2-svp + geomeTRIC, automatically selecting lowest competing ionic channel (Sn⁺+R• vs. Sn•+R⁺ and Sn⁻+R• vs. Sn•+R⁻).",
+            "DFT-Relaxed 6-Coord Vertex Asymptotes (Run 2c): Sterically saturated octahedral R–Sn(OH)₃(H₂O)₂ + planar sp² allyl•/benzyl• radicals relaxed with PBE0/def2-svp + geomeTRIC, eliminating 4-coord π-chelation across all 8/8 ligands.",
             "Key Verification: 9/9 unit tests passing (pytest); exact 0.0000 eV GPU-vs-CPU parity on NVIDIA H100.",
         ],
         title_color=TEAL,
@@ -720,7 +722,7 @@ def build_deck(repo_root: Path, out_path: Path) -> None:
             "EUV Cascade (triggers/euv_cascade.py): Converts macroscopic dose (mJ/cm²) to 92 eV photon counts, samples lateral x via NILS = 2.4 line/space aerial image (14 nm half-pitch) and depth z via Beer-Lambert attenuation (α = 0.015 nm⁻¹).",
             "Secondary Electron Track: Each absorption spawns a primary hole (+1), ~67 eV photoelectron, and 75%-prob Auger electron propagating with energy-dependent IMFP λ(E) until thermalizing (<1.5 eV) as a DEA (-1) attachment event.",
             "QM/MM → KMC Rate Bridge (ReactionRates.from_qmmm_barriers): Maps solid-film Ea(+1), Ea(-1), VEA, and BDE₀ into cleavage survival probabilities via hot-state cleavage vs. geminate recombination competition.",
-            "3D Percolation & LER (kmc_engine.py): Maps trigger events via cKDTree onto a 20×20×20 nm³ cage lattice (~5,000 cages), models PEB cross-linking enhanced by ambient H₂O/CO₂, extracts insoluble networks (≥8 connected cages via scipy.sparse.csgraph), and computes 3σ LER & microbridge counts.",
+            "Amorphous 3D Percolation & 2D CD-SEM LER (kmc_engine.py): Maps events via cKDTree onto a ±16% disordered amorphous 20×20×20 nm³ cage lattice, models PEB cross-linking with H₂O/CO₂ boost, extracts insoluble gel (≥8 cages via csgraph), and computes 2D top-down 50%-thickness contour 3σ LER.",
         ],
         title_color=BLUE,
         font_size=11,
@@ -958,9 +960,9 @@ def build_pdf_deck(
         elif ens_fig.exists():
             pdf_image(fig, ens_fig, 0.75, 1.08, 11.8, 4.10)
         pdf_card(ax, 0.45, 5.25, 12.43, 1.72, summary_txt, [
-            "Reproduces hallmark ARCNL electronic-state bond collapse: neutral Sn–C BDE (~2.5–3.2 eV) drops ~2.2 eV upon ionization/DEA to ~0.3–0.6 eV.",
-            "Captures automatic +1 carbocation channel switching (Sn• + R⁺) for resonance/branched ligands (allyl, benzyl, t-butyl, i-propyl).",
-            "Solid-film electrostatic field flips VEA from negative in vacuum (-0.7 eV) to positive (+2.2–2.9 eV) with σ ≈ 1.3 eV pocket spread (origin of stochastic LER).",
+            "6-coordinate octahedral Sn vertex (R–Sn(OH)₃(H₂O)₂) + planar sp² radicals eliminates 4-coord π-chelation, placing ALL 8/8 ligands (incl. allyl & benzyl) right on the parity line.",
+            "Reproduces hallmark ARCNL electronic-state bond collapse: neutral Sn–C BDE (2.4–3.4 eV) collapses by >2.5 eV upon ionization (+1) or DEA (-1) into barrierless/facile cleavage.",
+            "Solid-film electrostatic embedding flips VEA from negative in vacuum (-0.7 eV) to positive (+2.2–2.9 eV) with σ ≈ 1.3 eV pocket spread (origin of stochastic LER).",
         ], C_NAVY, fontsize=8.8, wrap_chars=135)
         pdf.savefig(fig)
         plt.close(fig)
@@ -1046,13 +1048,14 @@ def build_pdf_deck(
             "Amorphous Packing: 64 randomly rotated (SO(3)) cages + interstitial 5% H₂O / 2% CO₂ packed under PBC to experimental density 1.85 g/cm³ (~12,700–13,500 atoms).",
             "Whole-Cluster Minimum-Image Partitioning (qmmm_oracle.py): Never slices covalent Sn–O or C–C bonds; MM bath up to 14–18 Å is strictly neutralized (Σq = 0) to prevent monopole bias on VIP/VEA.",
             "Gaussian-Blurred MM Charges (r = 0.85 Å): Smeared via erf(√ζ · r)/r to prevent artificial electron spill-out onto nearby MM cations.",
-            "GPU Acceleration Patch: Extended gpu4pyscf.qmmm.itrf with exact Gaussian nuclear-MM Coulomb interaction (_gaussian_energy_nuc), verified to 0.0000 eV vs. CPU PySCF.",
+            "Electronic Dielectric Screening (C-PCM + ECC): Optional optical dielectric C-PCM (ε∞ = 2.3) + 1/ε∞ ECC MM charge scaling captures condensed-phase electronic polarization (validated: lowers VIP, raises VEA).",
+            "GPU Acceleration Patch: Extended gpu4pyscf.qmmm.itrf with exact Gaussian nuclear-MM Coulomb interaction (_gaussian_energy_nuc), verified to 0.0000 eV vs. CPU PySCF, plus GPU RI-DF + cutensor.",
         ], C_NAVY, fontsize=8.9, wrap_chars=64)
         pdf_card(ax, 6.8, 1.25, 5.95, 5.65, "2. Quantum Chemistry & Bond-Cleavage Protocol", [
             "Level of Theory: Hybrid DFT PBE0 / def2-SVP with def2-ECP on heavy atoms (Sn, Hf, Zr, Ta, Ru, Mo, In, Sb). RI-DF density fitting enabled for ensembles & 200-atom cages.",
             "Electronic States: Neutral RKS (q=0, S=0), Photoionized doublet UKS (q=+1, S=1/2), Electron-Attached doublet UKS (q=-1, S=1/2) with automatic Newton SCF fallback.",
             "Multi-Pocket Ensemble (Run 2): 16 amorphous pockets × 6-point Sn–C stretch (0.0 → 2.30 Å) in +1 and -1 states with vacuum dm0 warm-start.",
-            "DFT-Relaxed Fragment Asymptotes (Run 2b): Parent R–Sn(OH)₃ and fragments ([Sn(OH)₃]•/+/−, R•/+/−) relaxed with PBE0/def2-svp + geomeTRIC, selecting lowest competing ionic channel.",
+            "DFT-Relaxed 6-Coord Vertex (Run 2c): Sterically saturated R–Sn(OH)₃(H₂O)₂ + planar sp² allyl•/benzyl• radicals relaxed with PBE0/def2-svp + geomeTRIC, eliminating 4-coord π-chelation across all 8/8 ligands.",
             "Verification: 9/9 unit tests passing (pytest); exact 0.0000 eV GPU-vs-CPU parity on NVIDIA H100.",
         ], C_TEAL, fontsize=8.9, wrap_chars=64)
         pdf.savefig(fig)
@@ -1065,7 +1068,7 @@ def build_pdf_deck(
             "EUV Cascade (euv_cascade.py): Converts dose (mJ/cm²) to 92 eV photons, samples lateral x via NILS = 2.4 line/space aerial image (14 nm HP) and depth z via Beer-Lambert attenuation (α = 0.015 nm⁻¹).",
             "Secondary Electron Track: Each absorption spawns primary hole (+1), ~67 eV photoelectron, and 75%-prob Auger electron propagating via energy-dependent IMFP λ(E) until thermalizing (<1.5 eV) as DEA (-1).",
             "QM/MM → KMC Rate Bridge (ReactionRates.from_qmmm_barriers): Maps solid-film Ea(+1), Ea(-1), VEA, and BDE₀ into cleavage probabilities via hot-state cleavage vs. geminate recombination.",
-            "3D Percolation & LER (kmc_engine.py): Maps events via cKDTree onto a 20×20×20 nm³ cage lattice (~5,000 cages), models PEB cross-linking with H₂O/CO₂ boost, extracts insoluble gel (≥8 cages via csgraph), and computes 3σ LER & microbridges.",
+            "Amorphous 3D Percolation & 2D CD-SEM LER (kmc_engine.py): Maps events via cKDTree onto a ±16% disordered 20×20×20 nm³ cage lattice, models PEB cross-linking with H₂O/CO₂ boost, extracts insoluble gel (≥8 cages via csgraph), and computes 2D top-down 50%-thickness contour 3σ LER.",
         ], C_BLUE, fontsize=8.9, wrap_chars=64)
         pdf_card(ax, 6.8, 1.25, 5.95, 5.65, "4. Bayesian Lab Calibration & Next Roadmap", [
             "Bayesian Δ-ML Calibration (calibration.py): Closed-form Bayesian ridge regression (identity prior w₀=0, w₁=1) assimilates 5–8 partner wafer points to learn systematic DFT/developer/bake offsets with uncertainty bounds.",

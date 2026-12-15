@@ -1,0 +1,18 @@
+{
+  "candidate": "methyl",
+  "model": "R-Sn(OH)3(H2O)2 (6-coord octahedral cap)",
+  "smiles": "C[Sn](O)(O)O",
+  "radical_smiles": "[CH3]",
+  "exp_sensitivity_rank": 2,
+  "method": "PBE0",
+  "basis": "def2-svp",
+  "vip_vac_dft_ev": 10.1343,
+  "vea_vac_dft_ev": -1.4579,
+  "bde_neutral_dft_ev": 3.148,
+  "bde_neutral_dft_kcal": 72.59,
+  "bde_hole_dft_ev": -0.5334,
+  "hole_channel": "Sn+ + R.",
+  "bde_dea_dft_ev": -1.4659,
+  "dea_channel": "Sn- + R.",
+  "elapsed_s": 321.41
+}

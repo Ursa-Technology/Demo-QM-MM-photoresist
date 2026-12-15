@@ -83,10 +83,10 @@ class StochasticKMC:
     def __init__(self, cfg: KMCConfig, rates: ReactionRates | None = None) -> None:
         self.cfg = cfg
         self.rates = rates or ReactionRates()
-        self._lattice_cache: tuple[np.ndarray, list[tuple[int, int]]] | None = None
+        self._lattice_cache: tuple[np.ndarray, np.ndarray, cKDTree] | None = None
 
-    def _build_cage_lattice(self) -> tuple[np.ndarray, list[tuple[int, int]]]:
-        """Build 3D cage center coordinates and nearest-neighbor cross-link edge list."""
+    def _build_cage_lattice(self) -> tuple[np.ndarray, np.ndarray, cKDTree]:
+        """Build disordered amorphous 3D cage coordinates and nearest-neighbor cross-link edges."""
         if self._lattice_cache is not None:
             return self._lattice_cache
         lx, ly, lz = self.cfg.box_nm
@@ -97,17 +97,16 @@ class StochasticKMC:
         grid = np.meshgrid(xs, ys, zs, indexing="ij")
         centers = np.column_stack([g.ravel() for g in grid])
 
-        # Fast spatial neighbor lookup within coordination cutoff
-        edges: list[tuple[int, int]] = []
-        cut2 = self.cfg.coordination_cutoff_nm ** 2
-        n = len(centers)
-        for i in range(n):
-            d2 = np.sum((centers[i + 1 :] - centers[i]) ** 2, axis=1)
-            nbrs = np.where(d2 <= cut2)[0] + (i + 1)
-            for j in nbrs:
-                edges.append((i, int(j)))
-        self._lattice_cache = (centers, edges)
-        return centers, edges
+        # Apply deterministic amorphous positional disorder (+/-16% of cage spacing)
+        lat_rng = np.random.default_rng(2026)
+        jitter = lat_rng.uniform(-0.16 * s, 0.16 * s, size=centers.shape)
+        centers = np.clip(centers + jitter, 0.05, np.array([lx - 0.05, ly - 0.05, lz - 0.05]))
+
+        # Fast spatial neighbor lookup within coordination cutoff via cKDTree
+        tree = cKDTree(centers)
+        pairs = tree.query_pairs(r=self.cfg.coordination_cutoff_nm, output_type="ndarray")
+        self._lattice_cache = (centers, pairs, tree)
+        return centers, pairs, tree
 
     def run_exposure_and_peb(
         self,
@@ -119,7 +118,7 @@ class StochasticKMC:
         seed: int = 42,
     ) -> KMCResult:
         rng = np.random.default_rng(seed)
-        centers, edges = self._build_cage_lattice()
+        centers, edge_arr, tree = self._build_cage_lattice()
         n_cages = len(centers)
         n_arms_per_cage = 12
         cleaved_arms = np.zeros(n_cages, dtype=int)
@@ -129,7 +128,6 @@ class StochasticKMC:
 
         # Map each trigger event to its nearest Sn-oxo cage and trigger Sn-C cleavage
         if events:
-            tree = cKDTree(centers)
             ev_coords = np.array([ev.position_nm for ev in events], dtype=float)
             _, nearest_cages = tree.query(ev_coords)
             for ev, cage_idx_val in zip(events, nearest_cages):
@@ -167,22 +165,32 @@ class StochasticKMC:
         denom = max(total_cleaved, 1)
         outgas_fracs = {k: v / denom for k, v in outgas_counts.items()}
 
-        # Post-Exposure Bake (PEB) cross-linking between adjacent activated cages
+        # Post-Exposure Bake (PEB) cross-linking between adjacent activated cages (vectorized)
         p_link_eff = min(
             0.98,
             self.rates.p_crosslink_peb_base
             + self.rates.ambient_h2o_boost * min(ambient_h2o_fraction / 0.05, 2.0)
             + self.rates.ambient_co2_boost * min(ambient_co2_fraction / 0.02, 2.0),
         )
-        row_idx: list[int] = []
-        col_idx: list[int] = []
-        for i, j in edges:
-            if cleaved_arms[i] >= 2 and cleaved_arms[j] >= 2:
-                # Reactivity rises with open coordination sites
-                p_ij = 1.0 - (1.0 - p_link_eff) ** (0.25 * (cleaved_arms[i] + cleaved_arms[j]))
-                if rng.random() < p_ij:
-                    row_idx.extend([i, j])
-                    col_idx.extend([j, i])
+        if len(edge_arr) > 0:
+            ei = edge_arr[:, 0]
+            ej = edge_arr[:, 1]
+            active_e = (cleaved_arms[ei] >= 2) & (cleaved_arms[ej] >= 2)
+            if np.any(active_e):
+                ai = ei[active_e]
+                aj = ej[active_e]
+                p_ij = 1.0 - (1.0 - p_link_eff) ** (0.25 * (cleaved_arms[ai] + cleaved_arms[aj]))
+                keep = rng.random(len(ai)) < p_ij
+                ki = ai[keep]
+                kj = aj[keep]
+                row_idx = np.concatenate([ki, kj])
+                col_idx = np.concatenate([kj, ki])
+            else:
+                row_idx = np.empty(0, dtype=int)
+                col_idx = np.empty(0, dtype=int)
+        else:
+            row_idx = np.empty(0, dtype=int)
+            col_idx = np.empty(0, dtype=int)
 
         adj = csr_matrix(
             (np.ones(len(row_idx), dtype=float), (row_idx, col_idx)),
@@ -194,18 +202,30 @@ class StochasticKMC:
         insoluble_mask = comp_sizes[labels] >= 8
         gel_fraction = float(np.mean(insoluble_mask))
 
-        # Pattern-scale LER & stochastic defect analysis along x (bright center at x=0, dark gap at x=half_pitch)
+        # Pattern-scale 2D top-down CD-SEM thickness-threshold LER along x (bright center x=0, dark gap x=half_pitch)
         lx, ly, _ = self.cfg.box_nm
         pitch_nm = 2.0 * half_pitch_nm
-        # Evaluate line edge across y slices
+        x_bins = np.linspace(0.0, min(half_pitch_nm, lx), 14)
         y_bins = np.linspace(0.0, ly, 16)
+        x_mids = 0.5 * (x_bins[:-1] + x_bins[1:])
         edge_positions: list[float] = []
         for yb in range(len(y_bins) - 1):
             in_y = (centers[:, 1] >= y_bins[yb]) & (centers[:, 1] < y_bins[yb + 1])
-            # Look near nominal right edge x ~ 0.5 * half_pitch
-            near_edge = in_y & (centers[:, 0] < half_pitch_nm)
-            if np.any(near_edge & insoluble_mask):
-                edge_positions.append(float(np.max(centers[near_edge & insoluble_mask, 0])))
+            # Compute z-projected fractional remaining thickness profile along x
+            profile = np.zeros(len(x_mids), dtype=float)
+            for xb in range(len(x_mids)):
+                col = in_y & (centers[:, 0] >= x_bins[xb]) & (centers[:, 0] < x_bins[xb + 1])
+                if np.any(col):
+                    profile[xb] = float(np.mean(insoluble_mask[col]))
+            # Interpolate 50% thickness contour crossing x_edge(y)
+            cross = None
+            for xb in range(len(x_mids) - 1):
+                if profile[xb] >= 0.5 > profile[xb + 1]:
+                    frac = (profile[xb] - 0.5) / max(profile[xb] - profile[xb + 1], 1e-8)
+                    cross = float(x_mids[xb] + frac * (x_mids[xb + 1] - x_mids[xb]))
+                    break
+            if cross is not None:
+                edge_positions.append(cross)
 
         ler_3sigma = float(3.0 * np.std(edge_positions)) if len(edge_positions) >= 3 else 0.0
         # Microbridge = insoluble pockets forming near dark gap center (x mod pitch ~ half_pitch)

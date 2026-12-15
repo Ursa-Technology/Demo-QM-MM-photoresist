@@ -1,0 +1,18 @@
+{
+  "candidate": "ethyl",
+  "model": "R-Sn(OH)3(H2O)2 (6-coord octahedral cap)",
+  "smiles": "CC[Sn](O)(O)O",
+  "radical_smiles": "C[CH2]",
+  "exp_sensitivity_rank": 3,
+  "method": "PBE0",
+  "basis": "def2-svp",
+  "vip_vac_dft_ev": 9.8876,
+  "vea_vac_dft_ev": -1.4203,
+  "bde_neutral_dft_ev": 2.9033,
+  "bde_neutral_dft_kcal": 66.95,
+  "bde_hole_dft_ev": -0.5313,
+  "hole_channel": "Sn+ + R.",
+  "bde_dea_dft_ev": -1.673,
+  "dea_channel": "Sn- + R.",
+  "elapsed_s": 403.55
+}

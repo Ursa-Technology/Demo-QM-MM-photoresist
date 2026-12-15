@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import gc
+import os
 import numpy as np
 from scipy.special import erf
 from ase import Atoms
@@ -124,7 +126,13 @@ class QMMMOracle:
                 import gpu4pyscf  # noqa: F401
                 if cupy.cuda.runtime.getDeviceCount() > 0:
                     self._use_gpu = True
-            except Exception:
+                elif cfg.backend == "gpu4pyscf":
+                    raise RuntimeError("No CUDA-capable GPU detected (getDeviceCount() == 0).")
+            except Exception as exc:
+                if cfg.backend == "gpu4pyscf":
+                    raise RuntimeError(
+                        f"Explicit backend='gpu4pyscf' requested, but GPU initialization failed: {exc}"
+                    ) from exc
                 self._use_gpu = False
 
     @property
@@ -150,6 +158,7 @@ class QMMMOracle:
         mol.basis = basis_name
         if ecp_dict:
             mol.ecp = ecp_dict
+        mol.max_memory = int(os.environ.get("PYSCF_MAX_MEMORY", "16000"))
         mol.verbose = 0
         mol.build()
         return mol
@@ -175,28 +184,45 @@ class QMMMOracle:
             else:
                 mf.xc = "PBE0"
 
-        if use_density_fit:
+        if use_density_fit and not self._use_gpu:
             mf = mf.density_fit()
 
         if self._use_gpu:
             mf = mf.to_gpu()
+            if use_density_fit:
+                mf = mf.density_fit()
 
         mf.max_cycle = self.cfg.max_scf_cycles
-        mf.conv_tol = 1e-7
+        if mol.natm >= 40:
+            mf.conv_tol = 1e-6
+            mf.level_shift = 0.25 if is_open else 0.10
+            if is_open:
+                mf.damp = 0.25
+        else:
+            mf.conv_tol = 1e-7
         return mf
 
-    def _attach_mm_charges(self, mf, partition: QMMMPartition):
+    def _attach_mm_charges(
+        self,
+        mf,
+        partition: QMMMPartition,
+        dielectric_eps: float | None = None,
+    ):
+        mm_charges = partition.mm_charges_e
+        if dielectric_eps is not None and dielectric_eps > 1.0:
+            # Electronic Continuum Correction (ECC): screen bare MM point charges by 1/eps_inf
+            # while PCM provides the self-consistent electronic polarization response.
+            mm_charges = mm_charges / float(dielectric_eps)
+
         if self._use_gpu:
             from gpu4pyscf.qmmm import itrf as gpu_qmmm
             mf_emb = gpu_qmmm.mm_charge(
                 mf,
                 partition.mm_coords_angstrom,
-                partition.mm_charges_e,
+                mm_charges,
                 radii=partition.mm_radii_angstrom,
                 unit="Angstrom",
             )
-            # gpu4pyscf.qmmm.itrf.QMMMSCF.energy_nuc currently asserts charge_model == 'point'
-            # even though its 1e integrals already support Gaussian charge_exponents.
             if mf_emb.mm_mol.charge_model == "gaussian":
                 def _gaussian_energy_nuc() -> float:
                     mol = mf_emb.mol
@@ -214,15 +240,24 @@ class QMMMOracle:
                     return nuc
 
                 mf_emb.energy_nuc = _gaussian_energy_nuc
+            if dielectric_eps is not None and dielectric_eps > 1.0:
+                mf_emb = mf_emb.PCM()
+                mf_emb.with_solvent.method = "C-PCM"
+                mf_emb.with_solvent.eps = float(dielectric_eps)
             return mf_emb
 
-        return pyscf_qmmm.mm_charge(
+        mf_emb = pyscf_qmmm.mm_charge(
             mf,
             partition.mm_coords_angstrom,
-            partition.mm_charges_e,
+            mm_charges,
             radii=partition.mm_radii_angstrom,
             unit="Angstrom",
         )
+        if dielectric_eps is not None and dielectric_eps > 1.0:
+            mf_emb = mf_emb.PCM()
+            mf_emb.with_solvent.method = "C-PCM"
+            mf_emb.with_solvent.eps = float(dielectric_eps)
+        return mf_emb
 
     def _run_scf(self, mf, dm0=None) -> tuple[float, object]:
         if dm0 is not None:
@@ -233,8 +268,18 @@ class QMMMOracle:
         else:
             e = float(mf.kernel())
         if not mf.converged:
-            mf = mf.newton()
-            e = float(mf.kernel())
+            if self._use_gpu and mf.mol.natm >= 40:
+                # Avoid 2+ hour 2nd-order GPU Newton stalls on 200-atom cages; use damped level-shifted DIIS
+                mf.level_shift = 0.50
+                mf.damp = 0.40
+                mf.max_cycle = max(int(mf.max_cycle), 160)
+                try:
+                    e = float(mf.kernel(dm0=mf.make_rdm1()))
+                except Exception:
+                    e = float(mf.kernel())
+            else:
+                mf = mf.newton()
+                e = float(mf.kernel())
         return e, mf
 
     def evaluate_single_point(
@@ -261,13 +306,14 @@ class QMMMOracle:
         basis_override: str | None = None,
         method_override: str | None = None,
         use_density_fit: bool = False,
+        dielectric_eps: float | None = None,
         dm0=None,
     ) -> tuple[float, bool, object]:
         """Run only the MM-embedded QM/MM SCF (ideal for multi-pocket averaging with cached vacuum)."""
         mol = self._build_mol(partition.qm_atoms, charge=charge, spin=spin, basis_override=basis_override)
         mf = self._make_mf(mol, method_override=method_override, use_density_fit=use_density_fit)
         if len(partition.mm_coords_angstrom) > 0:
-            mf = self._attach_mm_charges(mf, partition)
+            mf = self._attach_mm_charges(mf, partition, dielectric_eps=dielectric_eps)
         e_qmmm, mf = self._run_scf(mf, dm0=dm0)
         return e_qmmm, bool(mf.converged), mf
 
@@ -280,6 +326,7 @@ class QMMMOracle:
         method_override: str | None = None,
         compute_forces: bool = False,
         use_density_fit: bool = False,
+        dielectric_eps: float | None = None,
     ) -> QMMMResult:
         """Compute vacuum QM energy, MM-embedded QM/MM energy, and optional analytical forces."""
         mol = self._build_mol(partition.qm_atoms, charge=charge, spin=spin, basis_override=basis_override)
@@ -288,7 +335,7 @@ class QMMMOracle:
         mf_vac = self._make_mf(mol, method_override=method_override, use_density_fit=use_density_fit)
         e_vac, mf_vac = self._run_scf(mf_vac)
 
-        # 2. Gaussian-blurred Electrostatic QM/MM
+        # 2. Gaussian-blurred Electrostatic QM/MM (with optional C-PCM electronic dielectric screening)
         if len(partition.mm_coords_angstrom) > 0:
             dm_init = None
             try:
@@ -296,7 +343,7 @@ class QMMMOracle:
             except Exception:
                 dm_init = None
             mf_emb = self._make_mf(mol, method_override=method_override, use_density_fit=use_density_fit)
-            mf_emb = self._attach_mm_charges(mf_emb, partition)
+            mf_emb = self._attach_mm_charges(mf_emb, partition, dielectric_eps=dielectric_eps)
             e_qmmm, mf_emb = self._run_scf(mf_emb, dm0=dm_init)
             converged = bool(mf_vac.converged and mf_emb.converged)
             active_mf = mf_emb

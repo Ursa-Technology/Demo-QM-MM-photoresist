@@ -1,0 +1,18 @@
+{
+  "candidate": "allyl",
+  "model": "R-Sn(OH)3(H2O)2 (6-coord octahedral cap)",
+  "smiles": "C=CC[Sn](O)(O)O",
+  "radical_smiles": "C=C[CH2]",
+  "exp_sensitivity_rank": 8,
+  "method": "PBE0",
+  "basis": "def2-svp",
+  "vip_vac_dft_ev": 9.2942,
+  "vea_vac_dft_ev": -0.8702,
+  "bde_neutral_dft_ev": 2.3762,
+  "bde_neutral_dft_kcal": 54.8,
+  "bde_hole_dft_ev": -0.465,
+  "hole_channel": "Sn+ + R.",
+  "bde_dea_dft_ev": -1.65,
+  "dea_channel": "Sn- + R.",
+  "elapsed_s": 471.27
+}
