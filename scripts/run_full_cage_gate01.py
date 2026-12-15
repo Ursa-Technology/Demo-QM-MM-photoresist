@@ -6,12 +6,13 @@ and PBE0/def2-svp Vacuum vs. 64-Cage Amorphous Solid-Film QM/MM across counterio
 from __future__ import annotations
 
 import argparse
+import gc
 import json
 import time
 from pathlib import Path
 import numpy as np
 from ase import Atoms
-from ase.io import write as ase_write
+from ase.io import read as ase_read, write as ase_write
 from ase.optimize import LBFGS
 
 from qmmm_engine.config import load_config
@@ -105,6 +106,11 @@ def relax_cage_geometry(atoms: Atoms, variant_name: str, max_steps: int = 50, fm
         opt.run(fmax=fmax, steps=max_steps)
         backend_used = f"mace_mp({device})"
         print(f"[FullCage:{variant_name}] MACE relaxation complete (E={relaxed.get_potential_energy():.3f} eV).", flush=True)
+        relaxed.calc = None
+        del calc
+        gc.collect()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
     except Exception as exc:
         print(f"[FullCage:{variant_name}] MACE unavailable ({exc}); using AnalyticalRepulsionCalculator.", flush=True)
         relaxed.calc = AnalyticalRepulsionCalculator()
@@ -165,11 +171,15 @@ def run_variant(
         add_ambient_qm=bool(variant["add_ambient_qm"]),
         seed=seed,
     )
-    cage_opt, opt_backend = relax_cage_geometry(cage, vname, max_steps=max_opt_steps)
-
     out_dir.mkdir(parents=True, exist_ok=True)
     xyz_path = out_dir / f"relaxed_busn12_{vname}.xyz"
-    ase_write(xyz_path, cage_opt)
+    if xyz_path.exists():
+        cage_opt = ase_read(xyz_path)
+        opt_backend = "cached_mace_mp"
+        print(f"[FullCage:{vname}] Loaded cached relaxed geometry -> {xyz_path}", flush=True)
+    else:
+        cage_opt, opt_backend = relax_cage_geometry(cage, vname, max_steps=max_opt_steps)
+        ase_write(xyz_path, cage_opt)
 
     # Pack into 64-cage solid film with matching density
     film = pack_amorphous_film(
@@ -210,37 +220,67 @@ def run_variant(
         flush=True,
     )
 
+    ckpt_path = out_dir / f"full_cage_{vname}_ckpt.json"
+    ckpt: dict[str, dict] = {}
+    if ckpt_path.exists():
+        try:
+            ckpt = json.loads(ckpt_path.read_text(encoding="utf-8"))
+            print(f"[FullCage:{vname}] Loaded checkpoint ({sorted(ckpt.keys())}) -> {ckpt_path}", flush=True)
+        except Exception:
+            ckpt = {}
+
+    def _save_ckpt() -> None:
+        ckpt_path.write_text(json.dumps(ckpt, indent=2), encoding="utf-8")
+
+    def _eval_cached(key: str, step_part: QMMMPartition, charge: int, spin: int) -> dict[str, object]:
+        if key in ckpt:
+            print(f"[FullCage:{vname}] Reusing cached stage '{key}'", flush=True)
+            return ckpt[key]
+        r = oracle.evaluate_embedded(
+            step_part, charge=charge, spin=spin, basis_override=basis, method_override=method, use_density_fit=True
+        )
+        rec = {
+            "qm_energy_hartree": r.qm_energy_hartree,
+            "qmmm_energy_hartree": r.qmmm_energy_hartree,
+            "env_shift_ev": r.env_shift_ev,
+            "converged": r.converged,
+            "homo_lumo_gap_ev": r.homo_lumo_gap_ev,
+        }
+        ckpt[key] = rec
+        _save_ckpt()
+        return rec
+
     # 1. Full-cage Neutral (0), Photoionized (+1), and Electron-Attached (-1) in Vacuum vs. 64-Cage Film
-    res_0 = oracle.evaluate_embedded(part, charge=0, spin=0, basis_override=basis, method_override=method, use_density_fit=True)
+    res_0 = _eval_cached("neutral", part, charge=0, spin=0)
     print(
-        f"[FullCage:{vname}] Neutral(0): E_vac={res_0.qm_energy_hartree:.6f} Ha | "
-        f"E_qmmm={res_0.qmmm_energy_hartree:.6f} Ha | shift={res_0.env_shift_ev:+.4f} eV | gap={res_0.homo_lumo_gap_ev} eV",
+        f"[FullCage:{vname}] Neutral(0): E_vac={res_0['qm_energy_hartree']:.6f} Ha | "
+        f"E_qmmm={res_0['qmmm_energy_hartree']:.6f} Ha | shift={res_0['env_shift_ev']:+.4f} eV | gap={res_0['homo_lumo_gap_ev']} eV",
         flush=True,
     )
-    res_p = oracle.evaluate_embedded(part, charge=+1, spin=1, basis_override=basis, method_override=method, use_density_fit=True)
+    res_p = _eval_cached("cation", part, charge=+1, spin=1)
     print(
-        f"[FullCage:{vname}] Cation(+1): E_vac={res_p.qm_energy_hartree:.6f} Ha | "
-        f"E_qmmm={res_p.qmmm_energy_hartree:.6f} Ha | shift={res_p.env_shift_ev:+.4f} eV",
+        f"[FullCage:{vname}] Cation(+1): E_vac={res_p['qm_energy_hartree']:.6f} Ha | "
+        f"E_qmmm={res_p['qmmm_energy_hartree']:.6f} Ha | shift={res_p['env_shift_ev']:+.4f} eV",
         flush=True,
     )
-    res_m = oracle.evaluate_embedded(part, charge=-1, spin=1, basis_override=basis, method_override=method, use_density_fit=True)
+    res_m = _eval_cached("anion", part, charge=-1, spin=1)
     print(
-        f"[FullCage:{vname}] Anion(-1):  E_vac={res_m.qm_energy_hartree:.6f} Ha | "
-        f"E_qmmm={res_m.qmmm_energy_hartree:.6f} Ha | shift={res_m.env_shift_ev:+.4f} eV",
+        f"[FullCage:{vname}] Anion(-1):  E_vac={res_m['qm_energy_hartree']:.6f} Ha | "
+        f"E_qmmm={res_m['qmmm_energy_hartree']:.6f} Ha | shift={res_m['env_shift_ev']:+.4f} eV",
         flush=True,
     )
 
-    vip_vac = (res_p.qm_energy_hartree - res_0.qm_energy_hartree) * HARTREE_TO_EV
-    vip_qmmm = (res_p.qmmm_energy_hartree - res_0.qmmm_energy_hartree) * HARTREE_TO_EV
-    vea_vac = (res_0.qm_energy_hartree - res_m.qm_energy_hartree) * HARTREE_TO_EV
-    vea_qmmm = (res_0.qmmm_energy_hartree - res_m.qmmm_energy_hartree) * HARTREE_TO_EV
+    vip_vac = (res_p["qm_energy_hartree"] - res_0["qm_energy_hartree"]) * HARTREE_TO_EV
+    vip_qmmm = (res_p["qmmm_energy_hartree"] - res_0["qmmm_energy_hartree"]) * HARTREE_TO_EV
+    vea_vac = (res_0["qm_energy_hartree"] - res_m["qm_energy_hartree"]) * HARTREE_TO_EV
+    vea_qmmm = (res_0["qmmm_energy_hartree"] - res_m["qmmm_energy_hartree"]) * HARTREE_TO_EV
 
     # 2. Full-cage equatorial Sn-C(butyl) stretch in +1 (hole) and -1 (DEA) states
     qm_roles = [film.roles[int(i)] for i in part.qm_indices]
     sn_idx, leaving = find_one_equatorial_butyl_arm(part.qm_atoms, qm_roles)
     print(f"[FullCage:{vname}] Stretching equatorial Sn({sn_idx})-Butyl({len(leaving)} atoms)...", flush=True)
 
-    def _stretch_scan(charge: int, spin: int, e_vac_0: float, e_qmmm_0: float) -> dict[str, object]:
+    def _stretch_scan(tag: str, charge: int, spin: int, e_vac_0: float, e_qmmm_0: float) -> dict[str, object]:
         base_atoms = part.qm_atoms.copy()
         pos0 = base_atoms.get_positions()
         bond_vec = pos0[leaving[0]] - pos0[sn_idx]
@@ -264,10 +304,15 @@ def run_variant(
                 mm_radii_angstrom=part.mm_radii_angstrom,
                 center_angstrom=part.center_angstrom,
             )
-            r = oracle.evaluate_embedded(sp, charge=charge, spin=spin, basis_override=basis, method_override=method, use_density_fit=True)
-            vac_e.append(r.qm_energy_hartree)
-            qmmm_e.append(r.qmmm_energy_hartree)
+            r = _eval_cached(f"{tag}_{delta:.1f}", sp, charge=charge, spin=spin)
+            vac_e.append(r["qm_energy_hartree"])
+            qmmm_e.append(r["qmmm_energy_hartree"])
             lengths.append(round(r0 + delta, 3))
+            print(
+                f"[FullCage:{vname}] {tag} +{delta:.1f}A: dE_vac={(r['qm_energy_hartree']-e_vac_0)*HARTREE_TO_EV:+.4f} eV | "
+                f"dE_qmmm={(r['qmmm_energy_hartree']-e_qmmm_0)*HARTREE_TO_EV:+.4f} eV",
+                flush=True,
+            )
 
         vac_rel = [(e - vac_e[0]) * HARTREE_TO_EV for e in vac_e]
         qmmm_rel = [(e - qmmm_e[0]) * HARTREE_TO_EV for e in qmmm_e]
@@ -283,8 +328,8 @@ def run_variant(
             "env_delta_e_shift_ev": round(qmmm_rel[-1] - vac_rel[-1], 4),
         }
 
-    hole_scan = _stretch_scan(+1, 1, res_p.qm_energy_hartree, res_p.qmmm_energy_hartree)
-    dea_scan = _stretch_scan(-1, 1, res_m.qm_energy_hartree, res_m.qmmm_energy_hartree)
+    hole_scan = _stretch_scan("hole", +1, 1, res_p["qm_energy_hartree"], res_p["qmmm_energy_hartree"])
+    dea_scan = _stretch_scan("dea", -1, 1, res_m["qm_energy_hartree"], res_m["qmmm_energy_hartree"])
 
     result = {
         "variant": vname,
@@ -299,8 +344,8 @@ def run_variant(
         "n_mm_charges": int(len(part.mm_coords_angstrom)),
         "n_film_atoms": int(len(film.atoms)),
         "film_density_g_cm3": round(film.density_g_cm3, 3),
-        "converged": {"neutral": res_0.converged, "cation": res_p.converged, "anion": res_m.converged},
-        "homo_lumo_gap_qmmm_ev": round(res_0.homo_lumo_gap_ev, 4) if res_0.homo_lumo_gap_ev is not None else None,
+        "converged": {"neutral": res_0["converged"], "cation": res_p["converged"], "anion": res_m["converged"]},
+        "homo_lumo_gap_qmmm_ev": round(res_0["homo_lumo_gap_ev"], 4) if res_0["homo_lumo_gap_ev"] is not None else None,
         "vip_vacuum_ev": round(vip_vac, 4),
         "vip_qmmm_ev": round(vip_qmmm, 4),
         "vip_env_shift_ev": round(vip_qmmm - vip_vac, 4),
