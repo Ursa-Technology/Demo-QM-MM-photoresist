@@ -2,13 +2,13 @@
 #SBATCH --job-name=qmmm-pbe0-gpu
 #SBATCH --account=gts-amedford6
 #SBATCH --qos=embers
-#SBATCH --partition=gpu-h100,gpu-h200,gpu-a100,gpu-v100,gpu-l40s,gpu-rtx6000
+#SBATCH --partition=gpu-h100,gpu-h200,gpu-a100,gpu-v100
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=8
 #SBATCH --gres=gpu:1
 #SBATCH --mem-per-gpu=32G
-#SBATCH --time=02:00:00
+#SBATCH --time=00:30:00
 #SBATCH --output=logs/%x-%j.out
 #SBATCH --error=logs/%x-%j.err
 

@@ -34,21 +34,22 @@ class ReactionRates:
         dea_barrier_ev: float,
         vea_qmmm_ev: float = 0.45,
         bde_neutral_ev: float = 2.60,
-        kbt_eff_ev: float = 0.30,
+        kbt_eff_hole_ev: float = 0.90,
+        kbt_eff_dea_ev: float = 0.45,
         **overrides: float,
     ) -> "ReactionRates":
         """Map condensed-phase QM/MM activation barriers and VEA into KMC cleavage survival
-        probabilities via hot-state cleavage vs. geminate recombination competition.
+        probabilities via hot EUV hole / resonant DEA cleavage vs. geminate recombination.
         """
         ea_h = max(float(hole_barrier_ev), 0.0)
         ea_d = max(float(dea_barrier_ev), 0.0)
-        # Survival probability p = 1 / (1 + alpha * exp(Ea / kBT_eff))
-        # Calibrated so BuSn12-like Ea ~ 0.35-0.45 eV yields Phi ~ 5.0 Sn-C splits/photon
-        p_hole = 1.0 / (1.0 + 0.95 * math.exp(ea_h / kbt_eff_ev))
+        # Hot photoionized holes carry ~1-3 eV excess vibronic energy (kBT_eff_hole ~ 0.9 eV);
+        # secondary-electron DEA resonances couple around ~0.45 eV effective barrier scale.
+        p_hole = 1.0 / (1.0 + 0.55 * math.exp(ea_h / kbt_eff_hole_ev))
         vea_capture = 1.0 / (1.0 + math.exp(-(float(vea_qmmm_ev) - 0.15) / 0.35))
-        p_dea = vea_capture / (1.0 + 0.90 * math.exp(ea_d / kbt_eff_ev))
+        p_dea = vea_capture / (1.0 + 0.70 * math.exp(ea_d / kbt_eff_dea_ev))
         # Secondary thermal Sn-C split gain scales inversely with neutral radical BDE
-        chain_gain = 1.0 + 0.30 * math.exp(-max(float(bde_neutral_ev) - 2.0, 0.0) / 1.2)
+        chain_gain = 1.0 + 0.35 * math.exp(-max(float(bde_neutral_ev) - 2.0, 0.0) / 1.4)
         kwargs: dict[str, float] = {
             "p_cleave_per_hole": round(float(np.clip(p_hole, 0.02, 0.95)), 4),
             "p_cleave_per_dea": round(float(np.clip(p_dea, 0.02, 0.95)), 4),

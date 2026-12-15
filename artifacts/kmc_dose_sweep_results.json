@@ -1,445 +1,340 @@
 {
-  "methyl_sn": {
+  "phenyl": {
     "qmmm_input": {
-      "candidate": "methyl_sn",
-      "source": "artifacts/ligand_screening_pbe0_def2svp.json",
-      "hole_barrier_ev": 0.3465,
-      "dea_barrier_ev": 0.3465,
-      "vea_qmmm_ev": 0.107,
-      "bde_neutral_ev": 2.6
+      "candidate": "phenyl",
+      "source": "artifacts/ensemble_screening_summary.json",
+      "hole_barrier_ev": 1.8466,
+      "dea_barrier_ev": 0.9718,
+      "vea_qmmm_ev": 2.7268,
+      "bde_neutral_ev": 3.2373
     },
     "kmc_rates": {
-      "p_cleave_per_hole": 0.249,
-      "p_cleave_per_dea": 0.1217,
-      "thermal_radical_chain_gain": 1.182
+      "p_cleave_per_hole": 0.1894,
+      "p_cleave_per_dea": 0.1414,
+      "thermal_radical_chain_gain": 1.1446
     },
-    "e0_dose_mj_cm2": 37.02,
-    "gel_cliff_butyl_loss_fraction": 0.1941,
+    "e0_dose_mj_cm2": 43.32,
+    "gel_cliff_butyl_loss_fraction": 0.191,
     "contrast_gamma": null,
-    "mean_quantum_yield_sn_c": 4.33,
-    "active_window_ler_3sigma_nm": 2.494,
+    "mean_quantum_yield_sn_c": 3.751,
+    "active_window_ler_3sigma_nm": 2.719,
     "sweep": [
       {
         "dose_mj_cm2": 5.0,
-        "gel_mean": 0.0029,
-        "gel_std": 0.004,
-        "butyl_loss_mean": 0.0268,
-        "quantum_yield_mean": 4.414,
-        "ler_3sigma_mean_nm": 1.349,
-        "ler_3sigma_std_nm": 2.336,
+        "gel_mean": 0.003,
+        "gel_std": 0.0025,
+        "butyl_loss_mean": 0.0232,
+        "quantum_yield_mean": 3.82,
+        "ler_3sigma_mean_nm": 3.208,
+        "ler_3sigma_std_nm": 2.494,
         "microbridge_mean": 0.0,
         "outgassing_fractions": {
-          "butane": 0.557,
-          "butene": 0.281,
-          "octane": 0.163
+          "butane": 0.556,
+          "butene": 0.279,
+          "octane": 0.165
         }
       },
       {
         "dose_mj_cm2": 8.0,
-        "gel_mean": 0.0377,
-        "gel_std": 0.0067,
-        "butyl_loss_mean": 0.0429,
-        "quantum_yield_mean": 4.415,
-        "ler_3sigma_mean_nm": 5.866,
-        "ler_3sigma_std_nm": 1.798,
+        "gel_mean": 0.0217,
+        "gel_std": 0.0038,
+        "butyl_loss_mean": 0.0371,
+        "quantum_yield_mean": 3.822,
+        "ler_3sigma_mean_nm": 5.471,
+        "ler_3sigma_std_nm": 1.102,
         "microbridge_mean": 0.0,
         "outgassing_fractions": {
-          "butane": 0.558,
-          "butene": 0.269,
-          "octane": 0.173
+          "butane": 0.571,
+          "butene": 0.274,
+          "octane": 0.155
         }
       },
       {
         "dose_mj_cm2": 10.0,
-        "gel_mean": 0.0574,
-        "gel_std": 0.0066,
-        "butyl_loss_mean": 0.0513,
-        "quantum_yield_mean": 4.312,
-        "ler_3sigma_mean_nm": 5.885,
-        "ler_3sigma_std_nm": 1.513,
-        "microbridge_mean": 0.25,
+        "gel_mean": 0.0384,
+        "gel_std": 0.0094,
+        "butyl_loss_mean": 0.0449,
+        "quantum_yield_mean": 3.772,
+        "ler_3sigma_mean_nm": 5.446,
+        "ler_3sigma_std_nm": 0.855,
+        "microbridge_mean": 0.0,
         "outgassing_fractions": {
-          "butane": 0.561,
-          "butene": 0.276,
-          "octane": 0.163
+          "butane": 0.557,
+          "butene": 0.275,
+          "octane": 0.168
         }
       },
       {
         "dose_mj_cm2": 12.0,
-        "gel_mean": 0.0869,
-        "gel_std": 0.0094,
-        "butyl_loss_mean": 0.0611,
-        "quantum_yield_mean": 4.329,
-        "ler_3sigma_mean_nm": 5.917,
-        "ler_3sigma_std_nm": 1.537,
-        "microbridge_mean": 0.25,
+        "gel_mean": 0.0604,
+        "gel_std": 0.0086,
+        "butyl_loss_mean": 0.0527,
+        "quantum_yield_mean": 3.727,
+        "ler_3sigma_mean_nm": 4.968,
+        "ler_3sigma_std_nm": 1.088,
+        "microbridge_mean": 0.0,
         "outgassing_fractions": {
-          "butane": 0.56,
-          "butene": 0.273,
-          "octane": 0.167
+          "butane": 0.567,
+          "butene": 0.27,
+          "octane": 0.163
         }
       },
       {
         "dose_mj_cm2": 15.0,
-        "gel_mean": 0.1499,
-        "gel_std": 0.0036,
-        "butyl_loss_mean": 0.0769,
-        "quantum_yield_mean": 4.339,
-        "ler_3sigma_mean_nm": 4.219,
-        "ler_3sigma_std_nm": 0.832,
-        "microbridge_mean": 1.25,
+        "gel_mean": 0.1157,
+        "gel_std": 0.0081,
+        "butyl_loss_mean": 0.0669,
+        "quantum_yield_mean": 3.771,
+        "ler_3sigma_mean_nm": 4.279,
+        "ler_3sigma_std_nm": 0.688,
+        "microbridge_mean": 1.0,
         "outgassing_fractions": {
-          "butane": 0.554,
-          "butene": 0.282,
-          "octane": 0.164
+          "butane": 0.55,
+          "butene": 0.288,
+          "octane": 0.162
         }
       },
       {
         "dose_mj_cm2": 18.0,
-        "gel_mean": 0.2061,
-        "gel_std": 0.0102,
-        "butyl_loss_mean": 0.092,
-        "quantum_yield_mean": 4.301,
-        "ler_3sigma_mean_nm": 4.352,
-        "ler_3sigma_std_nm": 1.269,
-        "microbridge_mean": 4.25,
+        "gel_mean": 0.1641,
+        "gel_std": 0.0104,
+        "butyl_loss_mean": 0.0796,
+        "quantum_yield_mean": 3.718,
+        "ler_3sigma_mean_nm": 5.114,
+        "ler_3sigma_std_nm": 0.398,
+        "microbridge_mean": 2.25,
         "outgassing_fractions": {
-          "butane": 0.575,
-          "butene": 0.268,
-          "octane": 0.156
+          "butane": 0.538,
+          "butene": 0.29,
+          "octane": 0.172
         }
       },
       {
         "dose_mj_cm2": 20.0,
-        "gel_mean": 0.2321,
-        "gel_std": 0.0097,
-        "butyl_loss_mean": 0.0995,
-        "quantum_yield_mean": 4.295,
-        "ler_3sigma_mean_nm": 4.857,
-        "ler_3sigma_std_nm": 0.781,
-        "microbridge_mean": 9.25,
+        "gel_mean": 0.1836,
+        "gel_std": 0.0066,
+        "butyl_loss_mean": 0.0854,
+        "quantum_yield_mean": 3.689,
+        "ler_3sigma_mean_nm": 4.788,
+        "ler_3sigma_std_nm": 1.313,
+        "microbridge_mean": 4.5,
         "outgassing_fractions": {
-          "butane": 0.55,
-          "butene": 0.291,
+          "butane": 0.56,
+          "butene": 0.281,
           "octane": 0.16
         }
       },
       {
         "dose_mj_cm2": 22.0,
-        "gel_mean": 0.2746,
-        "gel_std": 0.0114,
-        "butyl_loss_mean": 0.112,
-        "quantum_yield_mean": 4.335,
-        "ler_3sigma_mean_nm": 4.449,
-        "ler_3sigma_std_nm": 0.661,
-        "microbridge_mean": 7.75,
+        "gel_mean": 0.2238,
+        "gel_std": 0.0159,
+        "butyl_loss_mean": 0.0965,
+        "quantum_yield_mean": 3.734,
+        "ler_3sigma_mean_nm": 4.428,
+        "ler_3sigma_std_nm": 0.357,
+        "microbridge_mean": 4.25,
         "outgassing_fractions": {
-          "butane": 0.55,
-          "butene": 0.284,
-          "octane": 0.166
+          "butane": 0.56,
+          "butene": 0.287,
+          "octane": 0.153
         }
       },
       {
         "dose_mj_cm2": 25.0,
-        "gel_mean": 0.3285,
-        "gel_std": 0.0185,
-        "butyl_loss_mean": 0.1264,
-        "quantum_yield_mean": 4.295,
-        "ler_3sigma_mean_nm": 3.625,
-        "ler_3sigma_std_nm": 0.521,
-        "microbridge_mean": 16.0,
+        "gel_mean": 0.2731,
+        "gel_std": 0.0134,
+        "butyl_loss_mean": 0.1094,
+        "quantum_yield_mean": 3.719,
+        "ler_3sigma_mean_nm": 3.844,
+        "ler_3sigma_std_nm": 0.414,
+        "microbridge_mean": 8.5,
         "outgassing_fractions": {
-          "butane": 0.556,
-          "butene": 0.288,
-          "octane": 0.156
+          "butane": 0.569,
+          "butene": 0.272,
+          "octane": 0.159
         }
       },
       {
         "dose_mj_cm2": 28.0,
-        "gel_mean": 0.385,
-        "gel_std": 0.0113,
-        "butyl_loss_mean": 0.1476,
-        "quantum_yield_mean": 4.349,
-        "ler_3sigma_mean_nm": 2.964,
-        "ler_3sigma_std_nm": 0.741,
-        "microbridge_mean": 22.0,
+        "gel_mean": 0.3339,
+        "gel_std": 0.0095,
+        "butyl_loss_mean": 0.128,
+        "quantum_yield_mean": 3.772,
+        "ler_3sigma_mean_nm": 3.789,
+        "ler_3sigma_std_nm": 0.496,
+        "microbridge_mean": 14.5,
         "outgassing_fractions": {
-          "butane": 0.557,
-          "butene": 0.288,
+          "butane": 0.567,
+          "butene": 0.277,
           "octane": 0.156
         }
       },
       {
         "dose_mj_cm2": 30.0,
-        "gel_mean": 0.4158,
-        "gel_std": 0.0068,
-        "butyl_loss_mean": 0.1576,
-        "quantum_yield_mean": 4.374,
-        "ler_3sigma_mean_nm": 2.356,
-        "ler_3sigma_std_nm": 0.491,
-        "microbridge_mean": 28.5,
+        "gel_mean": 0.3525,
+        "gel_std": 0.0083,
+        "butyl_loss_mean": 0.1367,
+        "quantum_yield_mean": 3.794,
+        "ler_3sigma_mean_nm": 3.582,
+        "ler_3sigma_std_nm": 0.54,
+        "microbridge_mean": 16.25,
         "outgassing_fractions": {
-          "butane": 0.558,
-          "butene": 0.28,
-          "octane": 0.162
+          "butane": 0.559,
+          "butene": 0.287,
+          "octane": 0.153
         }
       },
       {
         "dose_mj_cm2": 34.0,
-        "gel_mean": 0.4516,
-        "gel_std": 0.0031,
-        "butyl_loss_mean": 0.1721,
-        "quantum_yield_mean": 4.308,
-        "ler_3sigma_mean_nm": 1.575,
-        "ler_3sigma_std_nm": 0.569,
-        "microbridge_mean": 32.0,
+        "gel_mean": 0.393,
+        "gel_std": 0.0105,
+        "butyl_loss_mean": 0.1492,
+        "quantum_yield_mean": 3.732,
+        "ler_3sigma_mean_nm": 3.018,
+        "ler_3sigma_std_nm": 0.391,
+        "microbridge_mean": 21.75,
         "outgassing_fractions": {
-          "butane": 0.561,
-          "butene": 0.282,
+          "butane": 0.558,
+          "butene": 0.285,
           "octane": 0.157
         }
       },
       {
         "dose_mj_cm2": 38.0,
-        "gel_mean": 0.5157,
-        "gel_std": 0.0111,
-        "butyl_loss_mean": 0.2013,
-        "quantum_yield_mean": 4.303,
-        "ler_3sigma_mean_nm": 1.345,
-        "ler_3sigma_std_nm": 0.807,
-        "microbridge_mean": 43.75,
+        "gel_mean": 0.4685,
+        "gel_std": 0.0185,
+        "butyl_loss_mean": 0.176,
+        "quantum_yield_mean": 3.76,
+        "ler_3sigma_mean_nm": 1.95,
+        "ler_3sigma_std_nm": 0.495,
+        "microbridge_mean": 33.75,
         "outgassing_fractions": {
-          "butane": 0.562,
-          "butene": 0.28,
-          "octane": 0.158
+          "butane": 0.559,
+          "butene": 0.277,
+          "octane": 0.164
         }
       },
       {
         "dose_mj_cm2": 42.0,
-        "gel_mean": 0.5437,
-        "gel_std": 0.0102,
-        "butyl_loss_mean": 0.2133,
-        "quantum_yield_mean": 4.317,
-        "ler_3sigma_mean_nm": 0.896,
-        "ler_3sigma_std_nm": 0.998,
-        "microbridge_mean": 51.75,
+        "gel_mean": 0.4852,
+        "gel_std": 0.0042,
+        "butyl_loss_mean": 0.1843,
+        "quantum_yield_mean": 3.729,
+        "ler_3sigma_mean_nm": 1.731,
+        "ler_3sigma_std_nm": 0.352,
+        "microbridge_mean": 37.5,
+        "outgassing_fractions": {
+          "butane": 0.563,
+          "butene": 0.282,
+          "octane": 0.155
+        }
+      },
+      {
+        "dose_mj_cm2": 46.0,
+        "gel_mean": 0.53,
+        "gel_std": 0.0142,
+        "butyl_loss_mean": 0.2047,
+        "quantum_yield_mean": 3.732,
+        "ler_3sigma_mean_nm": 1.62,
+        "ler_3sigma_std_nm": 0.81,
+        "microbridge_mean": 45.0,
+        "outgassing_fractions": {
+          "butane": 0.558,
+          "butene": 0.279,
+          "octane": 0.162
+        }
+      },
+      {
+        "dose_mj_cm2": 50.0,
+        "gel_mean": 0.5763,
+        "gel_std": 0.0138,
+        "butyl_loss_mean": 0.2223,
+        "quantum_yield_mean": 3.731,
+        "ler_3sigma_mean_nm": 0.508,
+        "ler_3sigma_std_nm": 0.52,
+        "microbridge_mean": 59.25,
         "outgassing_fractions": {
           "butane": 0.557,
           "butene": 0.285,
           "octane": 0.158
         }
-      },
+      }
+    ]
+  },
+  "methyl": {
+    "qmmm_input": {
+      "candidate": "methyl",
+      "source": "artifacts/ensemble_screening_summary.json",
+      "hole_barrier_ev": 1.572,
+      "dea_barrier_ev": 0.5471,
+      "vea_qmmm_ev": 2.2182,
+      "bde_neutral_ev": 3.2654
+    },
+    "kmc_rates": {
+      "p_cleave_per_hole": 0.2407,
+      "p_cleave_per_dea": 0.2967,
+      "thermal_radical_chain_gain": 1.1418
+    },
+    "e0_dose_mj_cm2": 26.81,
+    "gel_cliff_butyl_loss_fraction": 0.1962,
+    "contrast_gamma": null,
+    "mean_quantum_yield_sn_c": 6.091,
+    "active_window_ler_3sigma_nm": 1.975,
+    "sweep": [
       {
-        "dose_mj_cm2": 46.0,
-        "gel_mean": 0.5875,
-        "gel_std": 0.0106,
-        "butyl_loss_mean": 0.2361,
-        "quantum_yield_mean": 4.306,
-        "ler_3sigma_mean_nm": 0.802,
-        "ler_3sigma_std_nm": 0.48,
-        "microbridge_mean": 61.25,
+        "dose_mj_cm2": 5.0,
+        "gel_mean": 0.0201,
+        "gel_std": 0.0024,
+        "butyl_loss_mean": 0.0377,
+        "quantum_yield_mean": 6.206,
+        "ler_3sigma_mean_nm": 6.612,
+        "ler_3sigma_std_nm": 0.484,
+        "microbridge_mean": 0.0,
         "outgassing_fractions": {
-          "butane": 0.569,
-          "butene": 0.275,
+          "butane": 0.571,
+          "butene": 0.273,
           "octane": 0.156
         }
       },
       {
-        "dose_mj_cm2": 50.0,
-        "gel_mean": 0.6233,
-        "gel_std": 0.0128,
-        "butyl_loss_mean": 0.2552,
-        "quantum_yield_mean": 4.282,
-        "ler_3sigma_mean_nm": 0.215,
-        "ler_3sigma_std_nm": 0.373,
-        "microbridge_mean": 73.0,
-        "outgassing_fractions": {
-          "butane": 0.565,
-          "butene": 0.275,
-          "octane": 0.16
-        }
-      }
-    ]
-  },
-  "allyl_sn": {
-    "qmmm_input": {
-      "candidate": "allyl_sn",
-      "source": "artifacts/ligand_screening_pbe0_def2svp.json",
-      "hole_barrier_ev": 0.4077,
-      "dea_barrier_ev": 0.4077,
-      "vea_qmmm_ev": 0.657,
-      "bde_neutral_ev": 2.6
-    },
-    "kmc_rates": {
-      "p_cleave_per_hole": 0.2129,
-      "p_cleave_per_dea": 0.1798,
-      "thermal_radical_chain_gain": 1.182
-    },
-    "e0_dose_mj_cm2": 35.38,
-    "gel_cliff_butyl_loss_fraction": 0.1941,
-    "contrast_gamma": null,
-    "mean_quantum_yield_sn_c": 4.615,
-    "active_window_ler_3sigma_nm": 2.637,
-    "sweep": [
-      {
-        "dose_mj_cm2": 5.0,
-        "gel_mean": 0.0088,
-        "gel_std": 0.0012,
-        "butyl_loss_mean": 0.0285,
-        "quantum_yield_mean": 4.703,
-        "ler_3sigma_mean_nm": 5.446,
-        "ler_3sigma_std_nm": 1.527,
-        "microbridge_mean": 0.0,
-        "outgassing_fractions": {
-          "butane": 0.532,
-          "butene": 0.306,
-          "octane": 0.162
-        }
-      },
-      {
         "dose_mj_cm2": 8.0,
-        "gel_mean": 0.0469,
-        "gel_std": 0.0082,
-        "butyl_loss_mean": 0.0459,
-        "quantum_yield_mean": 4.724,
-        "ler_3sigma_mean_nm": 5.623,
-        "ler_3sigma_std_nm": 2.099,
-        "microbridge_mean": 0.0,
+        "gel_mean": 0.0917,
+        "gel_std": 0.0053,
+        "butyl_loss_mean": 0.0605,
+        "quantum_yield_mean": 6.225,
+        "ler_3sigma_mean_nm": 5.008,
+        "ler_3sigma_std_nm": 1.145,
+        "microbridge_mean": 1.25,
         "outgassing_fractions": {
-          "butane": 0.558,
-          "butene": 0.276,
-          "octane": 0.166
+          "butane": 0.552,
+          "butene": 0.28,
+          "octane": 0.168
         }
       },
       {
         "dose_mj_cm2": 10.0,
-        "gel_mean": 0.0727,
-        "gel_std": 0.0076,
-        "butyl_loss_mean": 0.0554,
-        "quantum_yield_mean": 4.66,
-        "ler_3sigma_mean_nm": 4.271,
-        "ler_3sigma_std_nm": 1.263,
-        "microbridge_mean": 0.25,
+        "gel_mean": 0.1417,
+        "gel_std": 0.0078,
+        "butyl_loss_mean": 0.0732,
+        "quantum_yield_mean": 6.153,
+        "ler_3sigma_mean_nm": 4.851,
+        "ler_3sigma_std_nm": 0.573,
+        "microbridge_mean": 2.0,
         "outgassing_fractions": {
-          "butane": 0.552,
-          "butene": 0.271,
-          "octane": 0.176
-        }
-      },
-      {
-        "dose_mj_cm2": 12.0,
-        "gel_mean": 0.0976,
-        "gel_std": 0.0091,
-        "butyl_loss_mean": 0.0649,
-        "quantum_yield_mean": 4.6,
-        "ler_3sigma_mean_nm": 4.67,
-        "ler_3sigma_std_nm": 0.94,
-        "microbridge_mean": 0.75,
-        "outgassing_fractions": {
-          "butane": 0.557,
-          "butene": 0.278,
+          "butane": 0.568,
+          "butene": 0.267,
           "octane": 0.165
         }
       },
       {
-        "dose_mj_cm2": 15.0,
-        "gel_mean": 0.1712,
-        "gel_std": 0.0084,
-        "butyl_loss_mean": 0.082,
-        "quantum_yield_mean": 4.625,
-        "ler_3sigma_mean_nm": 4.847,
-        "ler_3sigma_std_nm": 1.497,
-        "microbridge_mean": 2.25,
-        "outgassing_fractions": {
-          "butane": 0.561,
-          "butene": 0.28,
-          "octane": 0.159
-        }
-      },
-      {
-        "dose_mj_cm2": 18.0,
-        "gel_mean": 0.2359,
-        "gel_std": 0.0145,
-        "butyl_loss_mean": 0.0981,
-        "quantum_yield_mean": 4.584,
-        "ler_3sigma_mean_nm": 3.968,
-        "ler_3sigma_std_nm": 0.506,
-        "microbridge_mean": 9.0,
-        "outgassing_fractions": {
-          "butane": 0.561,
-          "butene": 0.281,
-          "octane": 0.158
-        }
-      },
-      {
-        "dose_mj_cm2": 20.0,
-        "gel_mean": 0.2516,
-        "gel_std": 0.011,
-        "butyl_loss_mean": 0.1058,
-        "quantum_yield_mean": 4.565,
-        "ler_3sigma_mean_nm": 4.296,
-        "ler_3sigma_std_nm": 1.151,
-        "microbridge_mean": 7.5,
-        "outgassing_fractions": {
-          "butane": 0.562,
-          "butene": 0.276,
-          "octane": 0.162
-        }
-      },
-      {
-        "dose_mj_cm2": 22.0,
-        "gel_mean": 0.2966,
-        "gel_std": 0.0141,
-        "butyl_loss_mean": 0.1195,
-        "quantum_yield_mean": 4.623,
-        "ler_3sigma_mean_nm": 3.949,
-        "ler_3sigma_std_nm": 0.802,
-        "microbridge_mean": 8.75,
-        "outgassing_fractions": {
-          "butane": 0.565,
-          "butene": 0.274,
-          "octane": 0.162
-        }
-      },
-      {
-        "dose_mj_cm2": 25.0,
-        "gel_mean": 0.3511,
-        "gel_std": 0.0209,
-        "butyl_loss_mean": 0.1348,
-        "quantum_yield_mean": 4.583,
-        "ler_3sigma_mean_nm": 3.545,
-        "ler_3sigma_std_nm": 0.724,
-        "microbridge_mean": 19.25,
-        "outgassing_fractions": {
-          "butane": 0.56,
-          "butene": 0.276,
-          "octane": 0.163
-        }
-      },
-      {
-        "dose_mj_cm2": 28.0,
-        "gel_mean": 0.4158,
-        "gel_std": 0.0135,
-        "butyl_loss_mean": 0.1571,
-        "quantum_yield_mean": 4.629,
-        "ler_3sigma_mean_nm": 2.577,
-        "ler_3sigma_std_nm": 0.363,
-        "microbridge_mean": 29.0,
-        "outgassing_fractions": {
-          "butane": 0.564,
-          "butene": 0.276,
-          "octane": 0.159
-        }
-      },
-      {
-        "dose_mj_cm2": 30.0,
-        "gel_mean": 0.4433,
-        "gel_std": 0.0124,
-        "butyl_loss_mean": 0.1678,
-        "quantum_yield_mean": 4.659,
-        "ler_3sigma_mean_nm": 1.835,
-        "ler_3sigma_std_nm": 0.602,
-        "microbridge_mean": 33.0,
+        "dose_mj_cm2": 12.0,
+        "gel_mean": 0.1836,
+        "gel_std": 0.01,
+        "butyl_loss_mean": 0.0861,
+        "quantum_yield_mean": 6.098,
+        "ler_3sigma_mean_nm": 4.075,
+        "ler_3sigma_std_nm": 0.632,
+        "microbridge_mean": 3.75,
         "outgassing_fractions": {
           "butane": 0.56,
           "butene": 0.283,
@@ -447,321 +342,950 @@
         }
       },
       {
-        "dose_mj_cm2": 34.0,
-        "gel_mean": 0.4782,
-        "gel_std": 0.0037,
-        "butyl_loss_mean": 0.1832,
-        "quantum_yield_mean": 4.585,
-        "ler_3sigma_mean_nm": 1.711,
-        "ler_3sigma_std_nm": 0.981,
-        "microbridge_mean": 37.25,
-        "outgassing_fractions": {
-          "butane": 0.564,
-          "butene": 0.279,
-          "octane": 0.157
-        }
-      },
-      {
-        "dose_mj_cm2": 38.0,
-        "gel_mean": 0.5413,
-        "gel_std": 0.0109,
-        "butyl_loss_mean": 0.2147,
-        "quantum_yield_mean": 4.588,
-        "ler_3sigma_mean_nm": 0.915,
-        "ler_3sigma_std_nm": 0.594,
-        "microbridge_mean": 50.0,
-        "outgassing_fractions": {
-          "butane": 0.558,
-          "butene": 0.282,
-          "octane": 0.16
-        }
-      },
-      {
-        "dose_mj_cm2": 42.0,
-        "gel_mean": 0.5658,
-        "gel_std": 0.0118,
-        "butyl_loss_mean": 0.2263,
-        "quantum_yield_mean": 4.58,
-        "ler_3sigma_mean_nm": 0.939,
-        "ler_3sigma_std_nm": 0.135,
-        "microbridge_mean": 58.75,
-        "outgassing_fractions": {
-          "butane": 0.562,
-          "butene": 0.277,
-          "octane": 0.161
-        }
-      },
-      {
-        "dose_mj_cm2": 46.0,
-        "gel_mean": 0.6091,
-        "gel_std": 0.0155,
-        "butyl_loss_mean": 0.2513,
-        "quantum_yield_mean": 4.581,
-        "ler_3sigma_mean_nm": 0.0,
-        "ler_3sigma_std_nm": 0.0,
-        "microbridge_mean": 66.5,
-        "outgassing_fractions": {
-          "butane": 0.557,
-          "butene": 0.278,
-          "octane": 0.165
-        }
-      },
-      {
-        "dose_mj_cm2": 50.0,
-        "gel_mean": 0.6452,
-        "gel_std": 0.0168,
-        "butyl_loss_mean": 0.2716,
-        "quantum_yield_mean": 4.558,
-        "ler_3sigma_mean_nm": 0.0,
-        "ler_3sigma_std_nm": 0.0,
-        "microbridge_mean": 78.75,
-        "outgassing_fractions": {
-          "butane": 0.564,
-          "butene": 0.279,
-          "octane": 0.157
-        }
-      }
-    ]
-  },
-  "ethyl_sn": {
-    "qmmm_input": {
-      "candidate": "ethyl_sn",
-      "source": "artifacts/ligand_screening_pbe0_def2svp.json",
-      "hole_barrier_ev": 0.5515,
-      "dea_barrier_ev": 0.5515,
-      "vea_qmmm_ev": 0.499,
-      "bde_neutral_ev": 2.6
-    },
-    "kmc_rates": {
-      "p_cleave_per_hole": 0.1434,
-      "p_cleave_per_dea": 0.1097,
-      "thermal_radical_chain_gain": 1.182
-    },
-    "e0_dose_mj_cm2": null,
-    "gel_cliff_butyl_loss_fraction": null,
-    "contrast_gamma": null,
-    "mean_quantum_yield_sn_c": 2.963,
-    "active_window_ler_3sigma_nm": 3.374,
-    "sweep": [
-      {
-        "dose_mj_cm2": 5.0,
-        "gel_mean": 0.0,
-        "gel_std": 0.0,
-        "butyl_loss_mean": 0.0181,
-        "quantum_yield_mean": 2.992,
-        "ler_3sigma_mean_nm": 0.0,
-        "ler_3sigma_std_nm": 0.0,
-        "microbridge_mean": 0.0,
-        "outgassing_fractions": {
-          "butane": 0.547,
-          "butene": 0.27,
-          "octane": 0.183
-        }
-      },
-      {
-        "dose_mj_cm2": 8.0,
-        "gel_mean": 0.0053,
-        "gel_std": 0.0048,
-        "butyl_loss_mean": 0.0293,
-        "quantum_yield_mean": 3.018,
-        "ler_3sigma_mean_nm": 1.749,
-        "ler_3sigma_std_nm": 1.788,
-        "microbridge_mean": 0.0,
-        "outgassing_fractions": {
-          "butane": 0.543,
-          "butene": 0.275,
-          "octane": 0.182
-        }
-      },
-      {
-        "dose_mj_cm2": 10.0,
-        "gel_mean": 0.0156,
-        "gel_std": 0.0075,
-        "butyl_loss_mean": 0.0353,
-        "quantum_yield_mean": 2.968,
-        "ler_3sigma_mean_nm": 5.642,
-        "ler_3sigma_std_nm": 1.153,
-        "microbridge_mean": 0.0,
-        "outgassing_fractions": {
-          "butane": 0.55,
-          "butene": 0.292,
-          "octane": 0.157
-        }
-      },
-      {
-        "dose_mj_cm2": 12.0,
-        "gel_mean": 0.0297,
-        "gel_std": 0.0105,
-        "butyl_loss_mean": 0.0416,
-        "quantum_yield_mean": 2.95,
-        "ler_3sigma_mean_nm": 5.203,
-        "ler_3sigma_std_nm": 1.027,
-        "microbridge_mean": 0.0,
-        "outgassing_fractions": {
-          "butane": 0.543,
-          "butene": 0.305,
-          "octane": 0.152
-        }
-      },
-      {
         "dose_mj_cm2": 15.0,
-        "gel_mean": 0.0598,
-        "gel_std": 0.0041,
-        "butyl_loss_mean": 0.0523,
-        "quantum_yield_mean": 2.951,
-        "ler_3sigma_mean_nm": 5.847,
-        "ler_3sigma_std_nm": 0.925,
-        "microbridge_mean": 0.25,
-        "outgassing_fractions": {
-          "butane": 0.567,
-          "butene": 0.275,
-          "octane": 0.158
-        }
-      },
-      {
-        "dose_mj_cm2": 18.0,
-        "gel_mean": 0.0966,
-        "gel_std": 0.0081,
-        "butyl_loss_mean": 0.063,
-        "quantum_yield_mean": 2.945,
-        "ler_3sigma_mean_nm": 4.787,
-        "ler_3sigma_std_nm": 0.943,
-        "microbridge_mean": 0.5,
-        "outgassing_fractions": {
-          "butane": 0.575,
-          "butene": 0.273,
-          "octane": 0.152
-        }
-      },
-      {
-        "dose_mj_cm2": 20.0,
-        "gel_mean": 0.115,
-        "gel_std": 0.0066,
-        "butyl_loss_mean": 0.068,
-        "quantum_yield_mean": 2.934,
-        "ler_3sigma_mean_nm": 4.554,
-        "ler_3sigma_std_nm": 0.74,
-        "microbridge_mean": 0.75,
+        "gel_mean": 0.2694,
+        "gel_std": 0.0039,
+        "butyl_loss_mean": 0.1091,
+        "quantum_yield_mean": 6.155,
+        "ler_3sigma_mean_nm": 4.303,
+        "ler_3sigma_std_nm": 0.906,
+        "microbridge_mean": 10.5,
         "outgassing_fractions": {
           "butane": 0.559,
-          "butene": 0.279,
+          "butene": 0.28,
           "octane": 0.162
         }
       },
       {
-        "dose_mj_cm2": 22.0,
-        "gel_mean": 0.1522,
-        "gel_std": 0.0133,
-        "butyl_loss_mean": 0.0763,
-        "quantum_yield_mean": 2.951,
-        "ler_3sigma_mean_nm": 4.261,
-        "ler_3sigma_std_nm": 0.882,
-        "microbridge_mean": 2.0,
+        "dose_mj_cm2": 18.0,
+        "gel_mean": 0.3259,
+        "gel_std": 0.0073,
+        "butyl_loss_mean": 0.1302,
+        "quantum_yield_mean": 6.082,
+        "ler_3sigma_mean_nm": 3.723,
+        "ler_3sigma_std_nm": 0.155,
+        "microbridge_mean": 16.75,
         "outgassing_fractions": {
-          "butane": 0.57,
+          "butane": 0.569,
+          "butene": 0.275,
+          "octane": 0.157
+        }
+      },
+      {
+        "dose_mj_cm2": 20.0,
+        "gel_mean": 0.3684,
+        "gel_std": 0.012,
+        "butyl_loss_mean": 0.1406,
+        "quantum_yield_mean": 6.067,
+        "ler_3sigma_mean_nm": 2.943,
+        "ler_3sigma_std_nm": 0.378,
+        "microbridge_mean": 23.0,
+        "outgassing_fractions": {
+          "butane": 0.553,
+          "butene": 0.291,
+          "octane": 0.156
+        }
+      },
+      {
+        "dose_mj_cm2": 22.0,
+        "gel_mean": 0.4039,
+        "gel_std": 0.0166,
+        "butyl_loss_mean": 0.1588,
+        "quantum_yield_mean": 6.142,
+        "ler_3sigma_mean_nm": 3.509,
+        "ler_3sigma_std_nm": 0.838,
+        "microbridge_mean": 24.75,
+        "outgassing_fractions": {
+          "butane": 0.561,
           "butene": 0.276,
-          "octane": 0.154
+          "octane": 0.163
         }
       },
       {
         "dose_mj_cm2": 25.0,
-        "gel_mean": 0.1939,
-        "gel_std": 0.0146,
-        "butyl_loss_mean": 0.0866,
-        "quantum_yield_mean": 2.942,
-        "ler_3sigma_mean_nm": 4.017,
-        "ler_3sigma_std_nm": 0.364,
-        "microbridge_mean": 3.5,
+        "gel_mean": 0.4558,
+        "gel_std": 0.0137,
+        "butyl_loss_mean": 0.1784,
+        "quantum_yield_mean": 6.063,
+        "ler_3sigma_mean_nm": 2.579,
+        "ler_3sigma_std_nm": 0.68,
+        "microbridge_mean": 34.5,
+        "outgassing_fractions": {
+          "butane": 0.556,
+          "butene": 0.284,
+          "octane": 0.161
+        }
+      },
+      {
+        "dose_mj_cm2": 28.0,
+        "gel_mean": 0.529,
+        "gel_std": 0.0118,
+        "butyl_loss_mean": 0.2078,
+        "quantum_yield_mean": 6.125,
+        "ler_3sigma_mean_nm": 1.017,
+        "ler_3sigma_std_nm": 0.628,
+        "microbridge_mean": 50.0,
+        "outgassing_fractions": {
+          "butane": 0.559,
+          "butene": 0.276,
+          "octane": 0.165
+        }
+      },
+      {
+        "dose_mj_cm2": 30.0,
+        "gel_mean": 0.5513,
+        "gel_std": 0.0043,
+        "butyl_loss_mean": 0.221,
+        "quantum_yield_mean": 6.137,
+        "ler_3sigma_mean_nm": 0.603,
+        "ler_3sigma_std_nm": 1.044,
+        "microbridge_mean": 57.5,
+        "outgassing_fractions": {
+          "butane": 0.553,
+          "butene": 0.282,
+          "octane": 0.165
+        }
+      },
+      {
+        "dose_mj_cm2": 34.0,
+        "gel_mean": 0.59,
+        "gel_std": 0.013,
+        "butyl_loss_mean": 0.2413,
+        "quantum_yield_mean": 6.038,
+        "ler_3sigma_mean_nm": 0.645,
+        "ler_3sigma_std_nm": 0.714,
+        "microbridge_mean": 63.0,
+        "outgassing_fractions": {
+          "butane": 0.556,
+          "butene": 0.288,
+          "octane": 0.156
+        }
+      },
+      {
+        "dose_mj_cm2": 38.0,
+        "gel_mean": 0.6509,
+        "gel_std": 0.0091,
+        "butyl_loss_mean": 0.2825,
+        "quantum_yield_mean": 6.036,
+        "ler_3sigma_mean_nm": 0.0,
+        "ler_3sigma_std_nm": 0.0,
+        "microbridge_mean": 78.0,
+        "outgassing_fractions": {
+          "butane": 0.563,
+          "butene": 0.278,
+          "octane": 0.159
+        }
+      },
+      {
+        "dose_mj_cm2": 42.0,
+        "gel_mean": 0.6743,
+        "gel_std": 0.0038,
+        "butyl_loss_mean": 0.2974,
+        "quantum_yield_mean": 6.018,
+        "ler_3sigma_mean_nm": 0.215,
+        "ler_3sigma_std_nm": 0.373,
+        "microbridge_mean": 86.75,
+        "outgassing_fractions": {
+          "butane": 0.555,
+          "butene": 0.282,
+          "octane": 0.163
+        }
+      },
+      {
+        "dose_mj_cm2": 46.0,
+        "gel_mean": 0.706,
+        "gel_std": 0.0122,
+        "butyl_loss_mean": 0.3271,
+        "quantum_yield_mean": 5.964,
+        "ler_3sigma_mean_nm": 0.215,
+        "ler_3sigma_std_nm": 0.373,
+        "microbridge_mean": 91.5,
         "outgassing_fractions": {
           "butane": 0.557,
+          "butene": 0.279,
+          "octane": 0.164
+        }
+      },
+      {
+        "dose_mj_cm2": 50.0,
+        "gel_mean": 0.7432,
+        "gel_std": 0.0135,
+        "butyl_loss_mean": 0.3547,
+        "quantum_yield_mean": 5.953,
+        "ler_3sigma_mean_nm": 0.0,
+        "ler_3sigma_std_nm": 0.0,
+        "microbridge_mean": 106.75,
+        "outgassing_fractions": {
+          "butane": 0.555,
+          "butene": 0.281,
+          "octane": 0.164
+        }
+      }
+    ]
+  },
+  "ethyl": {
+    "qmmm_input": {
+      "candidate": "ethyl",
+      "source": "artifacts/ensemble_screening_summary.json",
+      "hole_barrier_ev": 1.1155,
+      "dea_barrier_ev": 0.6734,
+      "vea_qmmm_ev": 2.4593,
+      "bde_neutral_ev": 2.8568
+    },
+    "kmc_rates": {
+      "p_cleave_per_hole": 0.3449,
+      "p_cleave_per_dea": 0.242,
+      "thermal_radical_chain_gain": 1.1898
+    },
+    "e0_dose_mj_cm2": 24.75,
+    "gel_cliff_butyl_loss_fraction": 0.1994,
+    "contrast_gamma": null,
+    "mean_quantum_yield_sn_c": 6.867,
+    "active_window_ler_3sigma_nm": 2.366,
+    "sweep": [
+      {
+        "dose_mj_cm2": 5.0,
+        "gel_mean": 0.0353,
+        "gel_std": 0.0068,
+        "butyl_loss_mean": 0.0424,
+        "quantum_yield_mean": 6.987,
+        "ler_3sigma_mean_nm": 5.876,
+        "ler_3sigma_std_nm": 1.115,
+        "microbridge_mean": 0.25,
+        "outgassing_fractions": {
+          "butane": 0.546,
+          "butene": 0.29,
+          "octane": 0.164
+        }
+      },
+      {
+        "dose_mj_cm2": 8.0,
+        "gel_mean": 0.1276,
+        "gel_std": 0.0075,
+        "butyl_loss_mean": 0.0686,
+        "quantum_yield_mean": 7.059,
+        "ler_3sigma_mean_nm": 5.784,
+        "ler_3sigma_std_nm": 0.68,
+        "microbridge_mean": 2.0,
+        "outgassing_fractions": {
+          "butane": 0.56,
+          "butene": 0.276,
+          "octane": 0.164
+        }
+      },
+      {
+        "dose_mj_cm2": 10.0,
+        "gel_mean": 0.1661,
+        "gel_std": 0.0157,
+        "butyl_loss_mean": 0.083,
+        "quantum_yield_mean": 6.973,
+        "ler_3sigma_mean_nm": 4.548,
+        "ler_3sigma_std_nm": 1.09,
+        "microbridge_mean": 2.25,
+        "outgassing_fractions": {
+          "butane": 0.554,
+          "butene": 0.282,
+          "octane": 0.164
+        }
+      },
+      {
+        "dose_mj_cm2": 12.0,
+        "gel_mean": 0.216,
+        "gel_std": 0.011,
+        "butyl_loss_mean": 0.0978,
+        "quantum_yield_mean": 6.926,
+        "ler_3sigma_mean_nm": 4.239,
+        "ler_3sigma_std_nm": 1.326,
+        "microbridge_mean": 6.0,
+        "outgassing_fractions": {
+          "butane": 0.56,
           "butene": 0.278,
+          "octane": 0.162
+        }
+      },
+      {
+        "dose_mj_cm2": 15.0,
+        "gel_mean": 0.3063,
+        "gel_std": 0.0077,
+        "butyl_loss_mean": 0.1238,
+        "quantum_yield_mean": 6.981,
+        "ler_3sigma_mean_nm": 3.961,
+        "ler_3sigma_std_nm": 0.649,
+        "microbridge_mean": 15.5,
+        "outgassing_fractions": {
+          "butane": 0.555,
+          "butene": 0.287,
+          "octane": 0.157
+        }
+      },
+      {
+        "dose_mj_cm2": 18.0,
+        "gel_mean": 0.3723,
+        "gel_std": 0.0074,
+        "butyl_loss_mean": 0.1475,
+        "quantum_yield_mean": 6.893,
+        "ler_3sigma_mean_nm": 2.692,
+        "ler_3sigma_std_nm": 0.563,
+        "microbridge_mean": 24.25,
+        "outgassing_fractions": {
+          "butane": 0.568,
+          "butene": 0.272,
+          "octane": 0.161
+        }
+      },
+      {
+        "dose_mj_cm2": 20.0,
+        "gel_mean": 0.4073,
+        "gel_std": 0.0127,
+        "butyl_loss_mean": 0.1595,
+        "quantum_yield_mean": 6.888,
+        "ler_3sigma_mean_nm": 2.741,
+        "ler_3sigma_std_nm": 0.78,
+        "microbridge_mean": 31.5,
+        "outgassing_fractions": {
+          "butane": 0.548,
+          "butene": 0.292,
+          "octane": 0.16
+        }
+      },
+      {
+        "dose_mj_cm2": 22.0,
+        "gel_mean": 0.4422,
+        "gel_std": 0.0155,
+        "butyl_loss_mean": 0.1785,
+        "quantum_yield_mean": 6.907,
+        "ler_3sigma_mean_nm": 2.107,
+        "ler_3sigma_std_nm": 0.495,
+        "microbridge_mean": 33.0,
+        "outgassing_fractions": {
+          "butane": 0.56,
+          "butene": 0.279,
+          "octane": 0.161
+        }
+      },
+      {
+        "dose_mj_cm2": 25.0,
+        "gel_mean": 0.5053,
+        "gel_std": 0.022,
+        "butyl_loss_mean": 0.2013,
+        "quantum_yield_mean": 6.841,
+        "ler_3sigma_mean_nm": 1.662,
+        "ler_3sigma_std_nm": 1.46,
+        "microbridge_mean": 46.5,
+        "outgassing_fractions": {
+          "butane": 0.556,
+          "butene": 0.281,
           "octane": 0.164
         }
       },
       {
         "dose_mj_cm2": 28.0,
-        "gel_mean": 0.2483,
-        "gel_std": 0.014,
-        "butyl_loss_mean": 0.1011,
-        "quantum_yield_mean": 2.981,
-        "ler_3sigma_mean_nm": 4.836,
-        "ler_3sigma_std_nm": 0.506,
-        "microbridge_mean": 8.25,
+        "gel_mean": 0.5704,
+        "gel_std": 0.015,
+        "butyl_loss_mean": 0.2342,
+        "quantum_yield_mean": 6.902,
+        "ler_3sigma_mean_nm": 1.017,
+        "ler_3sigma_std_nm": 0.628,
+        "microbridge_mean": 62.0,
         "outgassing_fractions": {
-          "butane": 0.557,
-          "butene": 0.286,
-          "octane": 0.157
+          "butane": 0.564,
+          "butene": 0.28,
+          "octane": 0.156
         }
       },
       {
         "dose_mj_cm2": 30.0,
-        "gel_mean": 0.2653,
-        "gel_std": 0.003,
-        "butyl_loss_mean": 0.1079,
-        "quantum_yield_mean": 2.996,
-        "ler_3sigma_mean_nm": 3.618,
-        "ler_3sigma_std_nm": 1.057,
-        "microbridge_mean": 8.75,
+        "gel_mean": 0.5993,
+        "gel_std": 0.0104,
+        "butyl_loss_mean": 0.2493,
+        "quantum_yield_mean": 6.923,
+        "ler_3sigma_mean_nm": 0.508,
+        "ler_3sigma_std_nm": 0.52,
+        "microbridge_mean": 69.75,
         "outgassing_fractions": {
-          "butane": 0.567,
+          "butane": 0.569,
           "butene": 0.273,
-          "octane": 0.161
+          "octane": 0.158
         }
       },
       {
         "dose_mj_cm2": 34.0,
-        "gel_mean": 0.299,
-        "gel_std": 0.0071,
-        "butyl_loss_mean": 0.1178,
-        "quantum_yield_mean": 2.946,
-        "ler_3sigma_mean_nm": 4.184,
-        "ler_3sigma_std_nm": 0.676,
-        "microbridge_mean": 8.75,
+        "gel_mean": 0.6313,
+        "gel_std": 0.0038,
+        "butyl_loss_mean": 0.2723,
+        "quantum_yield_mean": 6.814,
+        "ler_3sigma_mean_nm": 0.0,
+        "ler_3sigma_std_nm": 0.0,
+        "microbridge_mean": 74.25,
         "outgassing_fractions": {
-          "butane": 0.557,
-          "butene": 0.282,
-          "octane": 0.161
-        }
-      },
-      {
-        "dose_mj_cm2": 38.0,
-        "gel_mean": 0.3653,
-        "gel_std": 0.0053,
-        "butyl_loss_mean": 0.1385,
-        "quantum_yield_mean": 2.96,
-        "ler_3sigma_mean_nm": 3.365,
-        "ler_3sigma_std_nm": 0.65,
-        "microbridge_mean": 18.25,
-        "outgassing_fractions": {
-          "butane": 0.569,
-          "butene": 0.271,
+          "butane": 0.563,
+          "butene": 0.278,
           "octane": 0.159
         }
       },
       {
+        "dose_mj_cm2": 38.0,
+        "gel_mean": 0.6865,
+        "gel_std": 0.0085,
+        "butyl_loss_mean": 0.3166,
+        "quantum_yield_mean": 6.765,
+        "ler_3sigma_mean_nm": 0.0,
+        "ler_3sigma_std_nm": 0.0,
+        "microbridge_mean": 90.25,
+        "outgassing_fractions": {
+          "butane": 0.562,
+          "butene": 0.282,
+          "octane": 0.156
+        }
+      },
+      {
         "dose_mj_cm2": 42.0,
-        "gel_mean": 0.3934,
-        "gel_std": 0.0125,
-        "butyl_loss_mean": 0.1461,
-        "quantum_yield_mean": 2.957,
-        "ler_3sigma_mean_nm": 2.644,
-        "ler_3sigma_std_nm": 0.352,
-        "microbridge_mean": 25.0,
+        "gel_mean": 0.7064,
+        "gel_std": 0.0084,
+        "butyl_loss_mean": 0.333,
+        "quantum_yield_mean": 6.74,
+        "ler_3sigma_mean_nm": 0.0,
+        "ler_3sigma_std_nm": 0.0,
+        "microbridge_mean": 97.0,
         "outgassing_fractions": {
           "butane": 0.561,
+          "butene": 0.277,
+          "octane": 0.162
+        }
+      },
+      {
+        "dose_mj_cm2": 46.0,
+        "gel_mean": 0.7406,
+        "gel_std": 0.0089,
+        "butyl_loss_mean": 0.3655,
+        "quantum_yield_mean": 6.665,
+        "ler_3sigma_mean_nm": 0.0,
+        "ler_3sigma_std_nm": 0.0,
+        "microbridge_mean": 104.5,
+        "outgassing_fractions": {
+          "butane": 0.555,
+          "butene": 0.284,
+          "octane": 0.162
+        }
+      },
+      {
+        "dose_mj_cm2": 50.0,
+        "gel_mean": 0.7696,
+        "gel_std": 0.0129,
+        "butyl_loss_mean": 0.3935,
+        "quantum_yield_mean": 6.604,
+        "ler_3sigma_mean_nm": 0.0,
+        "ler_3sigma_std_nm": 0.0,
+        "microbridge_mean": 114.75,
+        "outgassing_fractions": {
+          "butane": 0.561,
+          "butene": 0.283,
+          "octane": 0.156
+        }
+      }
+    ]
+  },
+  "n_butyl": {
+    "qmmm_input": {
+      "candidate": "n_butyl",
+      "source": "artifacts/ensemble_screening_summary.json",
+      "hole_barrier_ev": 1.636,
+      "dea_barrier_ev": 0.5244,
+      "vea_qmmm_ev": 2.2243,
+      "bde_neutral_ev": 3.0324
+    },
+    "kmc_rates": {
+      "p_cleave_per_hole": 0.2279,
+      "p_cleave_per_dea": 0.3074,
+      "thermal_radical_chain_gain": 1.1674
+    },
+    "e0_dose_mj_cm2": 26.44,
+    "gel_cliff_butyl_loss_fraction": 0.1963,
+    "contrast_gamma": null,
+    "mean_quantum_yield_sn_c": 6.207,
+    "active_window_ler_3sigma_nm": 2.14,
+    "sweep": [
+      {
+        "dose_mj_cm2": 5.0,
+        "gel_mean": 0.0275,
+        "gel_std": 0.0063,
+        "butyl_loss_mean": 0.0385,
+        "quantum_yield_mean": 6.341,
+        "ler_3sigma_mean_nm": 5.578,
+        "ler_3sigma_std_nm": 0.299,
+        "microbridge_mean": 0.0,
+        "outgassing_fractions": {
+          "butane": 0.567,
+          "butene": 0.271,
+          "octane": 0.162
+        }
+      },
+      {
+        "dose_mj_cm2": 8.0,
+        "gel_mean": 0.1014,
+        "gel_std": 0.0055,
+        "butyl_loss_mean": 0.0614,
+        "quantum_yield_mean": 6.323,
+        "ler_3sigma_mean_nm": 5.067,
+        "ler_3sigma_std_nm": 1.797,
+        "microbridge_mean": 1.0,
+        "outgassing_fractions": {
+          "butane": 0.565,
+          "butene": 0.273,
+          "octane": 0.162
+        }
+      },
+      {
+        "dose_mj_cm2": 10.0,
+        "gel_mean": 0.1415,
+        "gel_std": 0.009,
+        "butyl_loss_mean": 0.0746,
+        "quantum_yield_mean": 6.265,
+        "ler_3sigma_mean_nm": 4.289,
+        "ler_3sigma_std_nm": 0.753,
+        "microbridge_mean": 2.0,
+        "outgassing_fractions": {
+          "butane": 0.558,
+          "butene": 0.273,
+          "octane": 0.169
+        }
+      },
+      {
+        "dose_mj_cm2": 12.0,
+        "gel_mean": 0.1853,
+        "gel_std": 0.0147,
+        "butyl_loss_mean": 0.0875,
+        "quantum_yield_mean": 6.2,
+        "ler_3sigma_mean_nm": 4.772,
+        "ler_3sigma_std_nm": 1.218,
+        "microbridge_mean": 4.25,
+        "outgassing_fractions": {
+          "butane": 0.568,
+          "butene": 0.275,
+          "octane": 0.157
+        }
+      },
+      {
+        "dose_mj_cm2": 15.0,
+        "gel_mean": 0.2761,
+        "gel_std": 0.0072,
+        "butyl_loss_mean": 0.111,
+        "quantum_yield_mean": 6.263,
+        "ler_3sigma_mean_nm": 3.941,
+        "ler_3sigma_std_nm": 0.392,
+        "microbridge_mean": 12.0,
+        "outgassing_fractions": {
+          "butane": 0.558,
+          "butene": 0.288,
+          "octane": 0.154
+        }
+      },
+      {
+        "dose_mj_cm2": 18.0,
+        "gel_mean": 0.3389,
+        "gel_std": 0.0117,
+        "butyl_loss_mean": 0.1324,
+        "quantum_yield_mean": 6.185,
+        "ler_3sigma_mean_nm": 3.975,
+        "ler_3sigma_std_nm": 0.39,
+        "microbridge_mean": 16.75,
+        "outgassing_fractions": {
+          "butane": 0.566,
+          "butene": 0.278,
+          "octane": 0.156
+        }
+      },
+      {
+        "dose_mj_cm2": 20.0,
+        "gel_mean": 0.3705,
+        "gel_std": 0.0138,
+        "butyl_loss_mean": 0.1436,
+        "quantum_yield_mean": 6.196,
+        "ler_3sigma_mean_nm": 2.901,
+        "ler_3sigma_std_nm": 0.844,
+        "microbridge_mean": 23.25,
+        "outgassing_fractions": {
+          "butane": 0.556,
+          "butene": 0.279,
+          "octane": 0.164
+        }
+      },
+      {
+        "dose_mj_cm2": 22.0,
+        "gel_mean": 0.4155,
+        "gel_std": 0.0101,
+        "butyl_loss_mean": 0.1615,
+        "quantum_yield_mean": 6.252,
+        "ler_3sigma_mean_nm": 2.782,
+        "ler_3sigma_std_nm": 0.438,
+        "microbridge_mean": 27.5,
+        "outgassing_fractions": {
+          "butane": 0.552,
+          "butene": 0.287,
+          "octane": 0.161
+        }
+      },
+      {
+        "dose_mj_cm2": 25.0,
+        "gel_mean": 0.4698,
+        "gel_std": 0.0133,
+        "butyl_loss_mean": 0.1822,
+        "quantum_yield_mean": 6.193,
+        "ler_3sigma_mean_nm": 1.839,
+        "ler_3sigma_std_nm": 0.568,
+        "microbridge_mean": 36.75,
+        "outgassing_fractions": {
+          "butane": 0.552,
+          "butene": 0.283,
+          "octane": 0.164
+        }
+      },
+      {
+        "dose_mj_cm2": 28.0,
+        "gel_mean": 0.5326,
+        "gel_std": 0.0123,
+        "butyl_loss_mean": 0.2115,
+        "quantum_yield_mean": 6.235,
+        "ler_3sigma_mean_nm": 1.177,
+        "ler_3sigma_std_nm": 0.807,
+        "microbridge_mean": 53.75,
+        "outgassing_fractions": {
+          "butane": 0.561,
+          "butene": 0.278,
+          "octane": 0.161
+        }
+      },
+      {
+        "dose_mj_cm2": 30.0,
+        "gel_mean": 0.5711,
+        "gel_std": 0.0044,
+        "butyl_loss_mean": 0.2259,
+        "quantum_yield_mean": 6.273,
+        "ler_3sigma_mean_nm": 0.0,
+        "ler_3sigma_std_nm": 0.0,
+        "microbridge_mean": 63.5,
+        "outgassing_fractions": {
+          "butane": 0.564,
+          "butene": 0.278,
+          "octane": 0.157
+        }
+      },
+      {
+        "dose_mj_cm2": 34.0,
+        "gel_mean": 0.5867,
+        "gel_std": 0.0051,
+        "butyl_loss_mean": 0.2464,
+        "quantum_yield_mean": 6.166,
+        "ler_3sigma_mean_nm": 0.293,
+        "ler_3sigma_std_nm": 0.508,
+        "microbridge_mean": 59.75,
+        "outgassing_fractions": {
+          "butane": 0.558,
+          "butene": 0.28,
+          "octane": 0.162
+        }
+      },
+      {
+        "dose_mj_cm2": 38.0,
+        "gel_mean": 0.6567,
+        "gel_std": 0.0094,
+        "butyl_loss_mean": 0.2882,
+        "quantum_yield_mean": 6.157,
+        "ler_3sigma_mean_nm": 0.215,
+        "ler_3sigma_std_nm": 0.373,
+        "microbridge_mean": 80.5,
+        "outgassing_fractions": {
+          "butane": 0.555,
+          "butene": 0.285,
+          "octane": 0.16
+        }
+      },
+      {
+        "dose_mj_cm2": 42.0,
+        "gel_mean": 0.6754,
+        "gel_std": 0.0058,
+        "butyl_loss_mean": 0.3033,
+        "quantum_yield_mean": 6.138,
+        "ler_3sigma_mean_nm": 0.0,
+        "ler_3sigma_std_nm": 0.0,
+        "microbridge_mean": 85.75,
+        "outgassing_fractions": {
+          "butane": 0.563,
+          "butene": 0.277,
+          "octane": 0.16
+        }
+      },
+      {
+        "dose_mj_cm2": 46.0,
+        "gel_mean": 0.7152,
+        "gel_std": 0.0104,
+        "butyl_loss_mean": 0.3334,
+        "quantum_yield_mean": 6.079,
+        "ler_3sigma_mean_nm": 0.0,
+        "ler_3sigma_std_nm": 0.0,
+        "microbridge_mean": 96.75,
+        "outgassing_fractions": {
+          "butane": 0.559,
+          "butene": 0.282,
+          "octane": 0.159
+        }
+      },
+      {
+        "dose_mj_cm2": 50.0,
+        "gel_mean": 0.749,
+        "gel_std": 0.0077,
+        "butyl_loss_mean": 0.3606,
+        "quantum_yield_mean": 6.051,
+        "ler_3sigma_mean_nm": 0.0,
+        "ler_3sigma_std_nm": 0.0,
+        "microbridge_mean": 110.0,
+        "outgassing_fractions": {
+          "butane": 0.559,
+          "butene": 0.284,
+          "octane": 0.157
+        }
+      }
+    ]
+  },
+  "i_propyl": {
+    "qmmm_input": {
+      "candidate": "i_propyl",
+      "source": "artifacts/ensemble_screening_summary.json",
+      "hole_barrier_ev": 1.1169,
+      "dea_barrier_ev": 0.312,
+      "vea_qmmm_ev": 2.2729,
+      "bde_neutral_ev": 2.6911
+    },
+    "kmc_rates": {
+      "p_cleave_per_hole": 0.3445,
+      "p_cleave_per_dea": 0.4157,
+      "thermal_radical_chain_gain": 1.2136
+    },
+    "e0_dose_mj_cm2": 19.42,
+    "gel_cliff_butyl_loss_fraction": 0.2055,
+    "contrast_gamma": 0.82,
+    "mean_quantum_yield_sn_c": 8.949,
+    "active_window_ler_3sigma_nm": 1.838,
+    "sweep": [
+      {
+        "dose_mj_cm2": 5.0,
+        "gel_mean": 0.0822,
+        "gel_std": 0.0122,
+        "butyl_loss_mean": 0.0558,
+        "quantum_yield_mean": 9.207,
+        "ler_3sigma_mean_nm": 6.072,
+        "ler_3sigma_std_nm": 0.833,
+        "microbridge_mean": 1.0,
+        "outgassing_fractions": {
+          "butane": 0.566,
+          "butene": 0.271,
+          "octane": 0.163
+        }
+      },
+      {
+        "dose_mj_cm2": 8.0,
+        "gel_mean": 0.1935,
+        "gel_std": 0.0092,
+        "butyl_loss_mean": 0.0906,
+        "quantum_yield_mean": 9.324,
+        "ler_3sigma_mean_nm": 3.975,
+        "ler_3sigma_std_nm": 0.354,
+        "microbridge_mean": 6.5,
+        "outgassing_fractions": {
+          "butane": 0.548,
+          "butene": 0.285,
+          "octane": 0.167
+        }
+      },
+      {
+        "dose_mj_cm2": 10.0,
+        "gel_mean": 0.2558,
+        "gel_std": 0.0144,
+        "butyl_loss_mean": 0.1093,
+        "quantum_yield_mean": 9.187,
+        "ler_3sigma_mean_nm": 3.971,
+        "ler_3sigma_std_nm": 0.904,
+        "microbridge_mean": 12.0,
+        "outgassing_fractions": {
+          "butane": 0.567,
+          "butene": 0.281,
+          "octane": 0.152
+        }
+      },
+      {
+        "dose_mj_cm2": 12.0,
+        "gel_mean": 0.3156,
+        "gel_std": 0.0105,
+        "butyl_loss_mean": 0.1288,
+        "quantum_yield_mean": 9.114,
+        "ler_3sigma_mean_nm": 3.285,
+        "ler_3sigma_std_nm": 0.935,
+        "microbridge_mean": 20.5,
+        "outgassing_fractions": {
+          "butane": 0.567,
+          "butene": 0.272,
+          "octane": 0.16
+        }
+      },
+      {
+        "dose_mj_cm2": 15.0,
+        "gel_mean": 0.4072,
+        "gel_std": 0.0095,
+        "butyl_loss_mean": 0.1633,
+        "quantum_yield_mean": 9.21,
+        "ler_3sigma_mean_nm": 2.971,
+        "ler_3sigma_std_nm": 0.547,
+        "microbridge_mean": 30.25,
+        "outgassing_fractions": {
+          "butane": 0.566,
+          "butene": 0.279,
+          "octane": 0.155
+        }
+      },
+      {
+        "dose_mj_cm2": 18.0,
+        "gel_mean": 0.4758,
+        "gel_std": 0.0063,
+        "butyl_loss_mean": 0.1943,
+        "quantum_yield_mean": 9.078,
+        "ler_3sigma_mean_nm": 1.232,
+        "ler_3sigma_std_nm": 0.31,
+        "microbridge_mean": 44.25,
+        "outgassing_fractions": {
+          "butane": 0.559,
+          "butene": 0.279,
+          "octane": 0.161
+        }
+      },
+      {
+        "dose_mj_cm2": 20.0,
+        "gel_mean": 0.51,
+        "gel_std": 0.0136,
+        "butyl_loss_mean": 0.2101,
+        "quantum_yield_mean": 9.071,
+        "ler_3sigma_mean_nm": 0.508,
+        "ler_3sigma_std_nm": 0.52,
+        "microbridge_mean": 50.5,
+        "outgassing_fractions": {
+          "butane": 0.56,
           "butene": 0.281,
           "octane": 0.159
         }
       },
       {
+        "dose_mj_cm2": 22.0,
+        "gel_mean": 0.5466,
+        "gel_std": 0.0163,
+        "butyl_loss_mean": 0.235,
+        "quantum_yield_mean": 9.094,
+        "ler_3sigma_mean_nm": 0.682,
+        "ler_3sigma_std_nm": 0.77,
+        "microbridge_mean": 57.75,
+        "outgassing_fractions": {
+          "butane": 0.562,
+          "butene": 0.28,
+          "octane": 0.158
+        }
+      },
+      {
+        "dose_mj_cm2": 25.0,
+        "gel_mean": 0.6009,
+        "gel_std": 0.0136,
+        "butyl_loss_mean": 0.2644,
+        "quantum_yield_mean": 8.986,
+        "ler_3sigma_mean_nm": 0.215,
+        "ler_3sigma_std_nm": 0.373,
+        "microbridge_mean": 70.0,
+        "outgassing_fractions": {
+          "butane": 0.561,
+          "butene": 0.278,
+          "octane": 0.161
+        }
+      },
+      {
+        "dose_mj_cm2": 28.0,
+        "gel_mean": 0.6633,
+        "gel_std": 0.0108,
+        "butyl_loss_mean": 0.3061,
+        "quantum_yield_mean": 9.024,
+        "ler_3sigma_mean_nm": 0.0,
+        "ler_3sigma_std_nm": 0.0,
+        "microbridge_mean": 86.0,
+        "outgassing_fractions": {
+          "butane": 0.57,
+          "butene": 0.277,
+          "octane": 0.154
+        }
+      },
+      {
+        "dose_mj_cm2": 30.0,
+        "gel_mean": 0.6878,
+        "gel_std": 0.0128,
+        "butyl_loss_mean": 0.325,
+        "quantum_yield_mean": 9.024,
+        "ler_3sigma_mean_nm": 0.0,
+        "ler_3sigma_std_nm": 0.0,
+        "microbridge_mean": 92.5,
+        "outgassing_fractions": {
+          "butane": 0.556,
+          "butene": 0.283,
+          "octane": 0.161
+        }
+      },
+      {
+        "dose_mj_cm2": 34.0,
+        "gel_mean": 0.7121,
+        "gel_std": 0.0079,
+        "butyl_loss_mean": 0.3523,
+        "quantum_yield_mean": 8.813,
+        "ler_3sigma_mean_nm": 0.0,
+        "ler_3sigma_std_nm": 0.0,
+        "microbridge_mean": 97.0,
+        "outgassing_fractions": {
+          "butane": 0.556,
+          "butene": 0.281,
+          "octane": 0.163
+        }
+      },
+      {
+        "dose_mj_cm2": 38.0,
+        "gel_mean": 0.7628,
+        "gel_std": 0.0045,
+        "butyl_loss_mean": 0.4067,
+        "quantum_yield_mean": 8.69,
+        "ler_3sigma_mean_nm": 0.0,
+        "ler_3sigma_std_nm": 0.0,
+        "microbridge_mean": 112.5,
+        "outgassing_fractions": {
+          "butane": 0.562,
+          "butene": 0.28,
+          "octane": 0.157
+        }
+      },
+      {
+        "dose_mj_cm2": 42.0,
+        "gel_mean": 0.7835,
+        "gel_std": 0.0078,
+        "butyl_loss_mean": 0.4247,
+        "quantum_yield_mean": 8.595,
+        "ler_3sigma_mean_nm": 0.0,
+        "ler_3sigma_std_nm": 0.0,
+        "microbridge_mean": 122.0,
+        "outgassing_fractions": {
+          "butane": 0.56,
+          "butene": 0.278,
+          "octane": 0.162
+        }
+      },
+      {
         "dose_mj_cm2": 46.0,
-        "gel_mean": 0.4319,
-        "gel_std": 0.0112,
-        "butyl_loss_mean": 0.1622,
-        "quantum_yield_mean": 2.956,
-        "ler_3sigma_mean_nm": 3.234,
-        "ler_3sigma_std_nm": 0.502,
-        "microbridge_mean": 26.5,
+        "gel_mean": 0.8113,
+        "gel_std": 0.009,
+        "butyl_loss_mean": 0.4641,
+        "quantum_yield_mean": 8.463,
+        "ler_3sigma_mean_nm": 0.0,
+        "ler_3sigma_std_nm": 0.0,
+        "microbridge_mean": 129.5,
         "outgassing_fractions": {
           "butane": 0.567,
           "butene": 0.278,
@@ -770,17 +1294,803 @@
       },
       {
         "dose_mj_cm2": 50.0,
-        "gel_mean": 0.4677,
-        "gel_std": 0.0173,
-        "butyl_loss_mean": 0.1762,
-        "quantum_yield_mean": 2.958,
-        "ler_3sigma_mean_nm": 1.738,
-        "ler_3sigma_std_nm": 0.841,
-        "microbridge_mean": 35.0,
+        "gel_mean": 0.8366,
+        "gel_std": 0.0081,
+        "butyl_loss_mean": 0.4945,
+        "quantum_yield_mean": 8.3,
+        "ler_3sigma_mean_nm": 0.0,
+        "ler_3sigma_std_nm": 0.0,
+        "microbridge_mean": 139.5,
+        "outgassing_fractions": {
+          "butane": 0.565,
+          "butene": 0.273,
+          "octane": 0.162
+        }
+      }
+    ]
+  },
+  "benzyl": {
+    "qmmm_input": {
+      "candidate": "benzyl",
+      "source": "artifacts/ensemble_screening_summary.json",
+      "hole_barrier_ev": 2.0101,
+      "dea_barrier_ev": 0.7258,
+      "vea_qmmm_ev": 2.6185,
+      "bde_neutral_ev": 3.2211
+    },
+    "kmc_rates": {
+      "p_cleave_per_hole": 0.1631,
+      "p_cleave_per_dea": 0.2214,
+      "thermal_radical_chain_gain": 1.1463
+    },
+    "e0_dose_mj_cm2": 36.02,
+    "gel_cliff_butyl_loss_fraction": 0.1901,
+    "contrast_gamma": null,
+    "mean_quantum_yield_sn_c": 4.396,
+    "active_window_ler_3sigma_nm": 2.568,
+    "sweep": [
+      {
+        "dose_mj_cm2": 5.0,
+        "gel_mean": 0.0054,
+        "gel_std": 0.0027,
+        "butyl_loss_mean": 0.0271,
+        "quantum_yield_mean": 4.467,
+        "ler_3sigma_mean_nm": 3.654,
+        "ler_3sigma_std_nm": 1.527,
+        "microbridge_mean": 0.0,
+        "outgassing_fractions": {
+          "butane": 0.569,
+          "butene": 0.284,
+          "octane": 0.147
+        }
+      },
+      {
+        "dose_mj_cm2": 8.0,
+        "gel_mean": 0.0456,
+        "gel_std": 0.0057,
+        "butyl_loss_mean": 0.0437,
+        "quantum_yield_mean": 4.504,
+        "ler_3sigma_mean_nm": 3.717,
+        "ler_3sigma_std_nm": 0.861,
+        "microbridge_mean": 0.25,
+        "outgassing_fractions": {
+          "butane": 0.567,
+          "butene": 0.281,
+          "octane": 0.152
+        }
+      },
+      {
+        "dose_mj_cm2": 10.0,
+        "gel_mean": 0.0556,
+        "gel_std": 0.0131,
+        "butyl_loss_mean": 0.0523,
+        "quantum_yield_mean": 4.397,
+        "ler_3sigma_mean_nm": 6.01,
+        "ler_3sigma_std_nm": 0.571,
+        "microbridge_mean": 0.0,
+        "outgassing_fractions": {
+          "butane": 0.566,
+          "butene": 0.278,
+          "octane": 0.156
+        }
+      },
+      {
+        "dose_mj_cm2": 12.0,
+        "gel_mean": 0.0919,
+        "gel_std": 0.01,
+        "butyl_loss_mean": 0.0617,
+        "quantum_yield_mean": 4.371,
+        "ler_3sigma_mean_nm": 5.26,
+        "ler_3sigma_std_nm": 1.077,
+        "microbridge_mean": 0.5,
+        "outgassing_fractions": {
+          "butane": 0.565,
+          "butene": 0.282,
+          "octane": 0.153
+        }
+      },
+      {
+        "dose_mj_cm2": 15.0,
+        "gel_mean": 0.1547,
+        "gel_std": 0.011,
+        "butyl_loss_mean": 0.0782,
+        "quantum_yield_mean": 4.413,
+        "ler_3sigma_mean_nm": 5.473,
+        "ler_3sigma_std_nm": 1.462,
+        "microbridge_mean": 2.5,
+        "outgassing_fractions": {
+          "butane": 0.548,
+          "butene": 0.281,
+          "octane": 0.17
+        }
+      },
+      {
+        "dose_mj_cm2": 18.0,
+        "gel_mean": 0.2152,
+        "gel_std": 0.0118,
+        "butyl_loss_mean": 0.0936,
+        "quantum_yield_mean": 4.373,
+        "ler_3sigma_mean_nm": 4.937,
+        "ler_3sigma_std_nm": 0.524,
+        "microbridge_mean": 7.5,
+        "outgassing_fractions": {
+          "butane": 0.568,
+          "butene": 0.27,
+          "octane": 0.162
+        }
+      },
+      {
+        "dose_mj_cm2": 20.0,
+        "gel_mean": 0.2437,
+        "gel_std": 0.0087,
+        "butyl_loss_mean": 0.1004,
+        "quantum_yield_mean": 4.336,
+        "ler_3sigma_mean_nm": 3.843,
+        "ler_3sigma_std_nm": 0.983,
+        "microbridge_mean": 7.25,
+        "outgassing_fractions": {
+          "butane": 0.559,
+          "butene": 0.28,
+          "octane": 0.161
+        }
+      },
+      {
+        "dose_mj_cm2": 22.0,
+        "gel_mean": 0.2813,
+        "gel_std": 0.012,
+        "butyl_loss_mean": 0.1135,
+        "quantum_yield_mean": 4.393,
+        "ler_3sigma_mean_nm": 3.674,
+        "ler_3sigma_std_nm": 0.388,
+        "microbridge_mean": 8.0,
+        "outgassing_fractions": {
+          "butane": 0.556,
+          "butene": 0.288,
+          "octane": 0.156
+        }
+      },
+      {
+        "dose_mj_cm2": 25.0,
+        "gel_mean": 0.3367,
+        "gel_std": 0.0191,
+        "butyl_loss_mean": 0.1286,
+        "quantum_yield_mean": 4.37,
+        "ler_3sigma_mean_nm": 3.914,
+        "ler_3sigma_std_nm": 1.013,
+        "microbridge_mean": 17.25,
+        "outgassing_fractions": {
+          "butane": 0.567,
+          "butene": 0.274,
+          "octane": 0.159
+        }
+      },
+      {
+        "dose_mj_cm2": 28.0,
+        "gel_mean": 0.3969,
+        "gel_std": 0.0102,
+        "butyl_loss_mean": 0.1501,
+        "quantum_yield_mean": 4.421,
+        "ler_3sigma_mean_nm": 3.343,
+        "ler_3sigma_std_nm": 0.621,
+        "microbridge_mean": 26.5,
+        "outgassing_fractions": {
+          "butane": 0.564,
+          "butene": 0.277,
+          "octane": 0.159
+        }
+      },
+      {
+        "dose_mj_cm2": 30.0,
+        "gel_mean": 0.4255,
+        "gel_std": 0.0031,
+        "butyl_loss_mean": 0.1594,
+        "quantum_yield_mean": 4.426,
+        "ler_3sigma_mean_nm": 1.693,
+        "ler_3sigma_std_nm": 0.739,
+        "microbridge_mean": 31.25,
+        "outgassing_fractions": {
+          "butane": 0.559,
+          "butene": 0.282,
+          "octane": 0.159
+        }
+      },
+      {
+        "dose_mj_cm2": 34.0,
+        "gel_mean": 0.4681,
+        "gel_std": 0.0051,
+        "butyl_loss_mean": 0.1752,
+        "quantum_yield_mean": 4.383,
+        "ler_3sigma_mean_nm": 1.951,
+        "ler_3sigma_std_nm": 0.54,
+        "microbridge_mean": 34.0,
+        "outgassing_fractions": {
+          "butane": 0.566,
+          "butene": 0.275,
+          "octane": 0.159
+        }
+      },
+      {
+        "dose_mj_cm2": 38.0,
+        "gel_mean": 0.5313,
+        "gel_std": 0.0119,
+        "butyl_loss_mean": 0.2048,
+        "quantum_yield_mean": 4.376,
+        "ler_3sigma_mean_nm": 1.512,
+        "ler_3sigma_std_nm": 0.351,
+        "microbridge_mean": 50.0,
+        "outgassing_fractions": {
+          "butane": 0.565,
+          "butene": 0.274,
+          "octane": 0.161
+        }
+      },
+      {
+        "dose_mj_cm2": 42.0,
+        "gel_mean": 0.5541,
+        "gel_std": 0.0158,
+        "butyl_loss_mean": 0.2164,
+        "quantum_yield_mean": 4.379,
+        "ler_3sigma_mean_nm": 0.597,
+        "ler_3sigma_std_nm": 0.641,
+        "microbridge_mean": 55.75,
+        "outgassing_fractions": {
+          "butane": 0.561,
+          "butene": 0.281,
+          "octane": 0.158
+        }
+      },
+      {
+        "dose_mj_cm2": 46.0,
+        "gel_mean": 0.5948,
+        "gel_std": 0.0145,
+        "butyl_loss_mean": 0.2394,
+        "quantum_yield_mean": 4.365,
+        "ler_3sigma_mean_nm": 0.215,
+        "ler_3sigma_std_nm": 0.373,
+        "microbridge_mean": 64.5,
         "outgassing_fractions": {
           "butane": 0.556,
           "butene": 0.281,
           "octane": 0.164
+        }
+      },
+      {
+        "dose_mj_cm2": 50.0,
+        "gel_mean": 0.6347,
+        "gel_std": 0.0154,
+        "butyl_loss_mean": 0.2598,
+        "quantum_yield_mean": 4.36,
+        "ler_3sigma_mean_nm": 0.0,
+        "ler_3sigma_std_nm": 0.0,
+        "microbridge_mean": 73.5,
+        "outgassing_fractions": {
+          "butane": 0.561,
+          "butene": 0.278,
+          "octane": 0.161
+        }
+      }
+    ]
+  },
+  "t_butyl": {
+    "qmmm_input": {
+      "candidate": "t_butyl",
+      "source": "artifacts/ensemble_screening_summary.json",
+      "hole_barrier_ev": 1.1981,
+      "dea_barrier_ev": 0.3489,
+      "vea_qmmm_ev": 2.396,
+      "bde_neutral_ev": 2.6175
+    },
+    "kmc_rates": {
+      "p_cleave_per_hole": 0.3245,
+      "p_cleave_per_dea": 0.3962,
+      "thermal_radical_chain_gain": 1.2252
+    },
+    "e0_dose_mj_cm2": 20.4,
+    "gel_cliff_butyl_loss_fraction": 0.2065,
+    "contrast_gamma": 0.82,
+    "mean_quantum_yield_sn_c": 8.593,
+    "active_window_ler_3sigma_nm": 1.965,
+    "sweep": [
+      {
+        "dose_mj_cm2": 5.0,
+        "gel_mean": 0.0766,
+        "gel_std": 0.0105,
+        "butyl_loss_mean": 0.0537,
+        "quantum_yield_mean": 8.843,
+        "ler_3sigma_mean_nm": 6.016,
+        "ler_3sigma_std_nm": 0.931,
+        "microbridge_mean": 0.75,
+        "outgassing_fractions": {
+          "butane": 0.563,
+          "butene": 0.282,
+          "octane": 0.155
+        }
+      },
+      {
+        "dose_mj_cm2": 8.0,
+        "gel_mean": 0.1858,
+        "gel_std": 0.0073,
+        "butyl_loss_mean": 0.0872,
+        "quantum_yield_mean": 8.971,
+        "ler_3sigma_mean_nm": 5.444,
+        "ler_3sigma_std_nm": 0.479,
+        "microbridge_mean": 6.75,
+        "outgassing_fractions": {
+          "butane": 0.566,
+          "butene": 0.278,
+          "octane": 0.156
+        }
+      },
+      {
+        "dose_mj_cm2": 10.0,
+        "gel_mean": 0.2402,
+        "gel_std": 0.0145,
+        "butyl_loss_mean": 0.1045,
+        "quantum_yield_mean": 8.78,
+        "ler_3sigma_mean_nm": 4.802,
+        "ler_3sigma_std_nm": 0.083,
+        "microbridge_mean": 8.75,
+        "outgassing_fractions": {
+          "butane": 0.55,
+          "butene": 0.287,
+          "octane": 0.163
+        }
+      },
+      {
+        "dose_mj_cm2": 12.0,
+        "gel_mean": 0.2912,
+        "gel_std": 0.0122,
+        "butyl_loss_mean": 0.1231,
+        "quantum_yield_mean": 8.716,
+        "ler_3sigma_mean_nm": 3.593,
+        "ler_3sigma_std_nm": 0.535,
+        "microbridge_mean": 14.25,
+        "outgassing_fractions": {
+          "butane": 0.564,
+          "butene": 0.279,
+          "octane": 0.157
+        }
+      },
+      {
+        "dose_mj_cm2": 15.0,
+        "gel_mean": 0.3936,
+        "gel_std": 0.0108,
+        "butyl_loss_mean": 0.1563,
+        "quantum_yield_mean": 8.816,
+        "ler_3sigma_mean_nm": 2.73,
+        "ler_3sigma_std_nm": 0.491,
+        "microbridge_mean": 30.5,
+        "outgassing_fractions": {
+          "butane": 0.554,
+          "butene": 0.283,
+          "octane": 0.162
+        }
+      },
+      {
+        "dose_mj_cm2": 18.0,
+        "gel_mean": 0.4589,
+        "gel_std": 0.0079,
+        "butyl_loss_mean": 0.186,
+        "quantum_yield_mean": 8.689,
+        "ler_3sigma_mean_nm": 1.644,
+        "ler_3sigma_std_nm": 0.455,
+        "microbridge_mean": 40.5,
+        "outgassing_fractions": {
+          "butane": 0.569,
+          "butene": 0.28,
+          "octane": 0.151
+        }
+      },
+      {
+        "dose_mj_cm2": 20.0,
+        "gel_mean": 0.4915,
+        "gel_std": 0.0155,
+        "butyl_loss_mean": 0.2016,
+        "quantum_yield_mean": 8.701,
+        "ler_3sigma_mean_nm": 0.958,
+        "ler_3sigma_std_nm": 0.752,
+        "microbridge_mean": 47.25,
+        "outgassing_fractions": {
+          "butane": 0.567,
+          "butene": 0.275,
+          "octane": 0.158
+        }
+      },
+      {
+        "dose_mj_cm2": 22.0,
+        "gel_mean": 0.5335,
+        "gel_std": 0.0151,
+        "butyl_loss_mean": 0.2257,
+        "quantum_yield_mean": 8.735,
+        "ler_3sigma_mean_nm": 1.133,
+        "ler_3sigma_std_nm": 0.718,
+        "microbridge_mean": 53.0,
+        "outgassing_fractions": {
+          "butane": 0.553,
+          "butene": 0.284,
+          "octane": 0.162
+        }
+      },
+      {
+        "dose_mj_cm2": 25.0,
+        "gel_mean": 0.5873,
+        "gel_std": 0.0164,
+        "butyl_loss_mean": 0.2533,
+        "quantum_yield_mean": 8.61,
+        "ler_3sigma_mean_nm": 0.646,
+        "ler_3sigma_std_nm": 0.373,
+        "microbridge_mean": 67.25,
+        "outgassing_fractions": {
+          "butane": 0.556,
+          "butene": 0.286,
+          "octane": 0.158
+        }
+      },
+      {
+        "dose_mj_cm2": 28.0,
+        "gel_mean": 0.6542,
+        "gel_std": 0.0093,
+        "butyl_loss_mean": 0.2933,
+        "quantum_yield_mean": 8.643,
+        "ler_3sigma_mean_nm": 0.215,
+        "ler_3sigma_std_nm": 0.373,
+        "microbridge_mean": 84.0,
+        "outgassing_fractions": {
+          "butane": 0.56,
+          "butene": 0.28,
+          "octane": 0.16
+        }
+      },
+      {
+        "dose_mj_cm2": 30.0,
+        "gel_mean": 0.6719,
+        "gel_std": 0.0093,
+        "butyl_loss_mean": 0.3111,
+        "quantum_yield_mean": 8.636,
+        "ler_3sigma_mean_nm": 0.0,
+        "ler_3sigma_std_nm": 0.0,
+        "microbridge_mean": 88.0,
+        "outgassing_fractions": {
+          "butane": 0.561,
+          "butene": 0.28,
+          "octane": 0.159
+        }
+      },
+      {
+        "dose_mj_cm2": 34.0,
+        "gel_mean": 0.7021,
+        "gel_std": 0.0105,
+        "butyl_loss_mean": 0.3391,
+        "quantum_yield_mean": 8.484,
+        "ler_3sigma_mean_nm": 0.0,
+        "ler_3sigma_std_nm": 0.0,
+        "microbridge_mean": 94.75,
+        "outgassing_fractions": {
+          "butane": 0.561,
+          "butene": 0.277,
+          "octane": 0.162
+        }
+      },
+      {
+        "dose_mj_cm2": 38.0,
+        "gel_mean": 0.7513,
+        "gel_std": 0.0037,
+        "butyl_loss_mean": 0.392,
+        "quantum_yield_mean": 8.376,
+        "ler_3sigma_mean_nm": 0.0,
+        "ler_3sigma_std_nm": 0.0,
+        "microbridge_mean": 109.25,
+        "outgassing_fractions": {
+          "butane": 0.556,
+          "butene": 0.281,
+          "octane": 0.163
+        }
+      },
+      {
+        "dose_mj_cm2": 42.0,
+        "gel_mean": 0.7722,
+        "gel_std": 0.0059,
+        "butyl_loss_mean": 0.4109,
+        "quantum_yield_mean": 8.317,
+        "ler_3sigma_mean_nm": 0.0,
+        "ler_3sigma_std_nm": 0.0,
+        "microbridge_mean": 117.25,
+        "outgassing_fractions": {
+          "butane": 0.556,
+          "butene": 0.284,
+          "octane": 0.16
+        }
+      },
+      {
+        "dose_mj_cm2": 46.0,
+        "gel_mean": 0.8025,
+        "gel_std": 0.0061,
+        "butyl_loss_mean": 0.4468,
+        "quantum_yield_mean": 8.148,
+        "ler_3sigma_mean_nm": 0.0,
+        "ler_3sigma_std_nm": 0.0,
+        "microbridge_mean": 124.25,
+        "outgassing_fractions": {
+          "butane": 0.558,
+          "butene": 0.279,
+          "octane": 0.163
+        }
+      },
+      {
+        "dose_mj_cm2": 50.0,
+        "gel_mean": 0.8267,
+        "gel_std": 0.0111,
+        "butyl_loss_mean": 0.4782,
+        "quantum_yield_mean": 8.027,
+        "ler_3sigma_mean_nm": 0.0,
+        "ler_3sigma_std_nm": 0.0,
+        "microbridge_mean": 136.0,
+        "outgassing_fractions": {
+          "butane": 0.559,
+          "butene": 0.28,
+          "octane": 0.161
+        }
+      }
+    ]
+  },
+  "allyl": {
+    "qmmm_input": {
+      "candidate": "allyl",
+      "source": "artifacts/ensemble_screening_summary.json",
+      "hole_barrier_ev": 1.3365,
+      "dea_barrier_ev": 0.5653,
+      "vea_qmmm_ev": 2.622,
+      "bde_neutral_ev": 3.0795
+    },
+    "kmc_rates": {
+      "p_cleave_per_hole": 0.2917,
+      "p_cleave_per_dea": 0.2889,
+      "thermal_radical_chain_gain": 1.1619
+    },
+    "e0_dose_mj_cm2": 25.01,
+    "gel_cliff_butyl_loss_fraction": 0.1958,
+    "contrast_gamma": null,
+    "mean_quantum_yield_sn_c": 6.664,
+    "active_window_ler_3sigma_nm": 2.053,
+    "sweep": [
+      {
+        "dose_mj_cm2": 5.0,
+        "gel_mean": 0.0287,
+        "gel_std": 0.0074,
+        "butyl_loss_mean": 0.0412,
+        "quantum_yield_mean": 6.798,
+        "ler_3sigma_mean_nm": 7.825,
+        "ler_3sigma_std_nm": 1.759,
+        "microbridge_mean": 0.25,
+        "outgassing_fractions": {
+          "butane": 0.563,
+          "butene": 0.279,
+          "octane": 0.158
+        }
+      },
+      {
+        "dose_mj_cm2": 8.0,
+        "gel_mean": 0.1192,
+        "gel_std": 0.0064,
+        "butyl_loss_mean": 0.0664,
+        "quantum_yield_mean": 6.827,
+        "ler_3sigma_mean_nm": 4.511,
+        "ler_3sigma_std_nm": 1.064,
+        "microbridge_mean": 1.25,
+        "outgassing_fractions": {
+          "butane": 0.563,
+          "butene": 0.281,
+          "octane": 0.157
+        }
+      },
+      {
+        "dose_mj_cm2": 10.0,
+        "gel_mean": 0.1614,
+        "gel_std": 0.0099,
+        "butyl_loss_mean": 0.0803,
+        "quantum_yield_mean": 6.747,
+        "ler_3sigma_mean_nm": 4.942,
+        "ler_3sigma_std_nm": 0.201,
+        "microbridge_mean": 3.5,
+        "outgassing_fractions": {
+          "butane": 0.563,
+          "butene": 0.28,
+          "octane": 0.157
+        }
+      },
+      {
+        "dose_mj_cm2": 12.0,
+        "gel_mean": 0.2115,
+        "gel_std": 0.0101,
+        "butyl_loss_mean": 0.0942,
+        "quantum_yield_mean": 6.672,
+        "ler_3sigma_mean_nm": 4.733,
+        "ler_3sigma_std_nm": 0.467,
+        "microbridge_mean": 6.5,
+        "outgassing_fractions": {
+          "butane": 0.559,
+          "butene": 0.279,
+          "octane": 0.162
+        }
+      },
+      {
+        "dose_mj_cm2": 15.0,
+        "gel_mean": 0.2948,
+        "gel_std": 0.006,
+        "butyl_loss_mean": 0.1194,
+        "quantum_yield_mean": 6.734,
+        "ler_3sigma_mean_nm": 3.626,
+        "ler_3sigma_std_nm": 0.991,
+        "microbridge_mean": 12.5,
+        "outgassing_fractions": {
+          "butane": 0.558,
+          "butene": 0.284,
+          "octane": 0.158
+        }
+      },
+      {
+        "dose_mj_cm2": 18.0,
+        "gel_mean": 0.3586,
+        "gel_std": 0.0097,
+        "butyl_loss_mean": 0.1425,
+        "quantum_yield_mean": 6.657,
+        "ler_3sigma_mean_nm": 3.492,
+        "ler_3sigma_std_nm": 0.859,
+        "microbridge_mean": 21.25,
+        "outgassing_fractions": {
+          "butane": 0.56,
+          "butene": 0.28,
+          "octane": 0.16
+        }
+      },
+      {
+        "dose_mj_cm2": 20.0,
+        "gel_mean": 0.3977,
+        "gel_std": 0.0125,
+        "butyl_loss_mean": 0.1543,
+        "quantum_yield_mean": 6.659,
+        "ler_3sigma_mean_nm": 2.773,
+        "ler_3sigma_std_nm": 0.296,
+        "microbridge_mean": 25.75,
+        "outgassing_fractions": {
+          "butane": 0.563,
+          "butene": 0.276,
+          "octane": 0.161
+        }
+      },
+      {
+        "dose_mj_cm2": 22.0,
+        "gel_mean": 0.4367,
+        "gel_std": 0.0151,
+        "butyl_loss_mean": 0.1735,
+        "quantum_yield_mean": 6.715,
+        "ler_3sigma_mean_nm": 2.1,
+        "ler_3sigma_std_nm": 0.694,
+        "microbridge_mean": 31.0,
+        "outgassing_fractions": {
+          "butane": 0.568,
+          "butene": 0.276,
+          "octane": 0.155
+        }
+      },
+      {
+        "dose_mj_cm2": 25.0,
+        "gel_mean": 0.4999,
+        "gel_std": 0.0119,
+        "butyl_loss_mean": 0.1957,
+        "quantum_yield_mean": 6.652,
+        "ler_3sigma_mean_nm": 1.225,
+        "ler_3sigma_std_nm": 0.09,
+        "microbridge_mean": 46.0,
+        "outgassing_fractions": {
+          "butane": 0.567,
+          "butene": 0.281,
+          "octane": 0.152
+        }
+      },
+      {
+        "dose_mj_cm2": 28.0,
+        "gel_mean": 0.5598,
+        "gel_std": 0.0087,
+        "butyl_loss_mean": 0.2274,
+        "quantum_yield_mean": 6.703,
+        "ler_3sigma_mean_nm": 1.47,
+        "ler_3sigma_std_nm": 0.468,
+        "microbridge_mean": 57.75,
+        "outgassing_fractions": {
+          "butane": 0.563,
+          "butene": 0.278,
+          "octane": 0.159
+        }
+      },
+      {
+        "dose_mj_cm2": 30.0,
+        "gel_mean": 0.586,
+        "gel_std": 0.0081,
+        "butyl_loss_mean": 0.2422,
+        "quantum_yield_mean": 6.723,
+        "ler_3sigma_mean_nm": 0.43,
+        "ler_3sigma_std_nm": 0.745,
+        "microbridge_mean": 66.0,
+        "outgassing_fractions": {
+          "butane": 0.554,
+          "butene": 0.286,
+          "octane": 0.159
+        }
+      },
+      {
+        "dose_mj_cm2": 34.0,
+        "gel_mean": 0.617,
+        "gel_std": 0.0056,
+        "butyl_loss_mean": 0.2646,
+        "quantum_yield_mean": 6.621,
+        "ler_3sigma_mean_nm": 0.467,
+        "ler_3sigma_std_nm": 0.809,
+        "microbridge_mean": 69.5,
+        "outgassing_fractions": {
+          "butane": 0.56,
+          "butene": 0.282,
+          "octane": 0.157
+        }
+      },
+      {
+        "dose_mj_cm2": 38.0,
+        "gel_mean": 0.6766,
+        "gel_std": 0.0053,
+        "butyl_loss_mean": 0.3081,
+        "quantum_yield_mean": 6.582,
+        "ler_3sigma_mean_nm": 0.0,
+        "ler_3sigma_std_nm": 0.0,
+        "microbridge_mean": 85.5,
+        "outgassing_fractions": {
+          "butane": 0.568,
+          "butene": 0.275,
+          "octane": 0.157
+        }
+      },
+      {
+        "dose_mj_cm2": 42.0,
+        "gel_mean": 0.6987,
+        "gel_std": 0.0052,
+        "butyl_loss_mean": 0.3245,
+        "quantum_yield_mean": 6.567,
+        "ler_3sigma_mean_nm": 0.215,
+        "ler_3sigma_std_nm": 0.373,
+        "microbridge_mean": 93.0,
+        "outgassing_fractions": {
+          "butane": 0.561,
+          "butene": 0.281,
+          "octane": 0.158
+        }
+      },
+      {
+        "dose_mj_cm2": 46.0,
+        "gel_mean": 0.735,
+        "gel_std": 0.0106,
+        "butyl_loss_mean": 0.3562,
+        "quantum_yield_mean": 6.496,
+        "ler_3sigma_mean_nm": 0.0,
+        "ler_3sigma_std_nm": 0.0,
+        "microbridge_mean": 101.75,
+        "outgassing_fractions": {
+          "butane": 0.56,
+          "butene": 0.283,
+          "octane": 0.157
+        }
+      },
+      {
+        "dose_mj_cm2": 50.0,
+        "gel_mean": 0.7681,
+        "gel_std": 0.0102,
+        "butyl_loss_mean": 0.3852,
+        "quantum_yield_mean": 6.466,
+        "ler_3sigma_mean_nm": 0.0,
+        "ler_3sigma_std_nm": 0.0,
+        "microbridge_mean": 114.5,
+        "outgassing_fractions": {
+          "butane": 0.562,
+          "butene": 0.281,
+          "octane": 0.157
         }
       }
     ]

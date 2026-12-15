@@ -2,13 +2,13 @@
 #SBATCH --job-name=qmmm-run3-gpu
 #SBATCH --account=gts-amedford6
 #SBATCH --qos=embers
-#SBATCH --partition=gpu-h100,gpu-h200,gpu-a100,gpu-l40s,gpu-v100
+#SBATCH --partition=gpu-h100,gpu-h200,gpu-a100,gpu-v100
 #SBATCH --array=0-3
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=8
 #SBATCH --gres=gpu:1
-#SBATCH --mem-per-gpu=48G
+#SBATCH --mem-per-gpu=96G
 #SBATCH --time=03:00:00
 #SBATCH --output=logs/%x-%A_%a.out
 #SBATCH --error=logs/%x-%A_%a.err
@@ -23,6 +23,7 @@ module load cuda/12.6.1 || true
 export OMP_NUM_THREADS="${SLURM_CPUS_PER_TASK:-8}"
 export OPENBLAS_NUM_THREADS=1
 export MKL_NUM_THREADS=1
+export PYSCF_MAX_MEMORY=64000
 export PYSCF_TMPDIR="${TMPDIR:-/tmp}"
 
 echo "Host: $(hostname) | JobID: ${SLURM_JOB_ID} | ArrayTask: ${SLURM_ARRAY_TASK_ID} | Partition: ${SLURM_JOB_PARTITION}"
