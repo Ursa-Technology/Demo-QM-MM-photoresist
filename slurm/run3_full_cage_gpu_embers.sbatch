@@ -2,14 +2,14 @@
 #SBATCH --job-name=qmmm-run3-gpu
 #SBATCH --account=gts-amedford6
 #SBATCH --qos=embers
-#SBATCH --partition=gpu-h100,gpu-h200,gpu-a100
+#SBATCH --partition=gpu-a100
 #SBATCH --exclude=atl1-1-03-010-1-0
 #SBATCH --array=0-3
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=8
-#SBATCH --gres=gpu:1
-#SBATCH --mem-per-gpu=96G
+#SBATCH --gres=gpu:a100:1
+#SBATCH --mem-per-gpu=64G
 #SBATCH --time=02:00:00
 #SBATCH --output=logs/%x-%A_%a.out
 #SBATCH --error=logs/%x-%A_%a.err
