@@ -1,0 +1,17 @@
+{
+  "candidate": "ethyl",
+  "smiles": "CC[Sn](O)(O)O",
+  "radical_smiles": "C[CH2]",
+  "exp_sensitivity_rank": 3,
+  "method": "PBE0",
+  "basis": "def2-svp",
+  "vip_vac_dft_ev": 9.8038,
+  "vea_vac_dft_ev": -1.2455,
+  "bde_neutral_dft_ev": 2.7731,
+  "bde_neutral_dft_kcal": 63.95,
+  "bde_hole_dft_ev": 0.9321,
+  "hole_channel": "Sn+ + R.",
+  "bde_dea_dft_ev": -1.0276,
+  "dea_channel": "Sn- + R.",
+  "elapsed_s": 247.15
+}

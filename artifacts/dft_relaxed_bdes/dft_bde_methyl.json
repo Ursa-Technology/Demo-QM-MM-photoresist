@@ -1,0 +1,17 @@
+{
+  "candidate": "methyl",
+  "smiles": "C[Sn](O)(O)O",
+  "radical_smiles": "[CH3]",
+  "exp_sensitivity_rank": 2,
+  "method": "PBE0",
+  "basis": "def2-svp",
+  "vip_vac_dft_ev": 10.1566,
+  "vea_vac_dft_ev": -1.2843,
+  "bde_neutral_dft_ev": 3.0138,
+  "bde_neutral_dft_kcal": 69.5,
+  "bde_hole_dft_ev": 0.8201,
+  "hole_channel": "Sn+ + R.",
+  "bde_dea_dft_ev": -0.8257,
+  "dea_channel": "Sn- + R.",
+  "elapsed_s": 129.48
+}

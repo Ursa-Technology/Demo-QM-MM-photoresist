@@ -1,0 +1,17 @@
+{
+  "candidate": "n_butyl",
+  "smiles": "CCCC[Sn](O)(O)O",
+  "radical_smiles": "CCC[CH2]",
+  "exp_sensitivity_rank": 4,
+  "method": "PBE0",
+  "basis": "def2-svp",
+  "vip_vac_dft_ev": 9.68,
+  "vea_vac_dft_ev": -1.1741,
+  "bde_neutral_dft_ev": 2.7537,
+  "bde_neutral_dft_kcal": 63.5,
+  "bde_hole_dft_ev": 0.1008,
+  "hole_channel": "Sn. + R+",
+  "bde_dea_dft_ev": -0.9756,
+  "dea_channel": "Sn- + R.",
+  "elapsed_s": 618.41
+}

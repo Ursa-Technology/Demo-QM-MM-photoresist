@@ -1,0 +1,17 @@
+{
+  "candidate": "phenyl",
+  "smiles": "c1ccccc1[Sn](O)(O)O",
+  "radical_smiles": "[c]1ccccc1",
+  "exp_sensitivity_rank": 1,
+  "method": "PBE0",
+  "basis": "def2-svp",
+  "vip_vac_dft_ev": 9.4469,
+  "vea_vac_dft_ev": -0.7519,
+  "bde_neutral_dft_ev": 3.2336,
+  "bde_neutral_dft_kcal": 74.57,
+  "bde_hole_dft_ev": 1.7496,
+  "hole_channel": "Sn+ + R.",
+  "bde_dea_dft_ev": -0.0736,
+  "dea_channel": "Sn- + R.",
+  "elapsed_s": 603.55
+}

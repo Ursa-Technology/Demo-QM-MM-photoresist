@@ -1,0 +1,17 @@
+{
+  "candidate": "t_butyl",
+  "smiles": "CC(C)(C)[Sn](O)(O)O",
+  "radical_smiles": "C[C](C)C",
+  "exp_sensitivity_rank": 7,
+  "method": "PBE0",
+  "basis": "def2-svp",
+  "vip_vac_dft_ev": 9.2161,
+  "vea_vac_dft_ev": -1.1005,
+  "bde_neutral_dft_ev": 2.433,
+  "bde_neutral_dft_kcal": 56.11,
+  "bde_hole_dft_ev": 0.062,
+  "hole_channel": "Sn. + R+",
+  "bde_dea_dft_ev": -1.2227,
+  "dea_channel": "Sn- + R.",
+  "elapsed_s": 470.5
+}

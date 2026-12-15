@@ -1,0 +1,17 @@
+{
+  "candidate": "benzyl",
+  "smiles": "c1ccccc1C[Sn](O)(O)O",
+  "radical_smiles": "c1ccccc1[CH2]",
+  "exp_sensitivity_rank": 6,
+  "method": "PBE0",
+  "basis": "def2-svp",
+  "vip_vac_dft_ev": 8.6661,
+  "vea_vac_dft_ev": -0.523,
+  "bde_neutral_dft_ev": 2.9325,
+  "bde_neutral_dft_kcal": 67.62,
+  "bde_hole_dft_ev": 0.9107,
+  "hole_channel": "Sn. + R+",
+  "bde_dea_dft_ev": -0.1458,
+  "dea_channel": "Sn- + R.",
+  "elapsed_s": 726.5
+}
