@@ -27,7 +27,7 @@ Verified `gpu4pyscf` on an **NVIDIA H100 80GB HBM3** (job `17190669`, `cuda/12.6
 
 ---
 
-## Run 2 — Multi-Pocket Ensemble Screening Across 8 Experimental Ligands (7/8 at 16/16 pockets; `phenyl` at 12/16, final 4 pockets running in `17191709`)
+## Run 2 — Multi-Pocket Ensemble Screening Across 8 Experimental Ligands (COMPLETE — ALL 8/8 AT 16/16 POCKETS)
 
 Evaluated all 8 published tin-oxo substituent candidates across **16 amorphous film pockets** (6-point `Sn–C` stretch `0.0 → 2.30 Å` in both `+1` hole and `-1` DEA states + relaxed fragment asymptotes `E(Sn•) + E(R•)`):
 - Summary data: [`ensemble_screening_summary.json`](ensemble_screening_summary.json), [`RUN2_ENSEMBLE_SUMMARY.md`](RUN2_ENSEMBLE_SUMMARY.md)
@@ -35,7 +35,7 @@ Evaluated all 8 published tin-oxo substituent candidates across **16 amorphous f
 
 | Ligand | Exp Rank (1=low, 8=high) | Pockets | BDE₀ (eV) | BDE(+1) (eV) | BDE(-1) (eV) | VEA film (eV) | Ea(+1) film (eV) | Ea(-1) film (eV) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `phenyl` | 1 | 12/16* | 3.237 | 2.528 (`Sn+ + R.`) | 1.151 | +2.948 ± 1.324 | 1.988 ± 0.590 | 1.021 ± 0.627 |
+| `phenyl` | 1 | 16/16 | 3.237 | 2.458 (`Sn+ + R.`) | 1.151 | +2.727 ± 1.269 | 1.847 ± 0.781 | 0.972 ± 0.596 |
 | `methyl` | 2 | 16/16 | 3.265 | 1.915 (`Sn+ + R.`) | 0.831 | +2.218 ± 1.343 | 1.572 ± 0.222 | 0.547 ± 0.347 |
 | `ethyl` | 3 | 16/16 | 2.857 | 2.013 (`Sn+ + R.`) | 0.552 | +2.459 ± 1.284 | 1.116 ± 0.456 | 0.673 ± 0.314 |
 | `n_butyl` (`BuSn₁₂`) | 4 | 16/16 | 3.032 | 2.314 (`Sn+ + R.`) | 0.653 | +2.224 ± 1.501 | 1.636 ± 0.346 | 0.524 ± 0.485 |
@@ -44,7 +44,7 @@ Evaluated all 8 published tin-oxo substituent candidates across **16 amorphous f
 | `t_butyl` | 7 | 16/16 | 2.618 | 1.613 (`Sn. + R+`) | 0.382 | +2.396 ± 1.393 | 1.198 ± 0.484 | 0.349 ± 0.306 |
 | `allyl` | 8 | 16/16 | 3.080 | 2.928 (`Sn+ + R.`) | 0.936 | +2.622 ± 1.268 | 1.337 ± 0.570 | 0.565 ± 0.330 |
 
-*(Note: `phenyl` pockets 13–16 are running now in checkpoint-resume job `17191709`, with dependent Run 4 job `17191711` queued to refresh the summary automatically.)*
+*(All 8 ligands × 16 amorphous pockets = 128 QM/MM stretch ensembles complete across jobs `17190276_[0-7]` and checkpoint-resume `17191709_7`.)*
 
 - **Key Physical Findings:**
   1. **Carbocation Channel Switching:** On `+1` photoionization, secondary (`i_propyl`) and tertiary (`t_butyl`) ligands switch automatically to the `Sn• + R⁺` carbocation channel, lowering `BDE(+1)` down to `1.613 eV` (`t_butyl`).
@@ -59,8 +59,11 @@ Evaluated all 8 published tin-oxo substituent candidates across **16 amorphous f
 - **All 4 full cages relaxed with `mace_mp` (`medium`):**
   - `OH` (`198 atoms`, `E = -1062.518 eV`), `OAc` (`208 atoms`, `E = -1125.442 eV`), `OTf` (`210 atoms`), `OH_H2O_CO2` (`204 atoms`).
 - **Active SLURM jobs (`--account=gts-amedford6 --qos=embers`):**
-  - **GPU (`17191274_[0-3]`, 96 GB host RAM, `PYSCF_MAX_MEMORY=64000`):** Task `0` (`OH`) running on **NVIDIA H200 (143.8 GB VRAM)**; tasks `1–3` (`OAc`, `OTf`, `OH_H2O_CO2`) queued on FP64 GPUs (`gpu-h100,gpu-h200,gpu-a100,gpu-v100`).
-  - **CPU (`17190298_[0-3]`):** All 4 variants running in parallel on 16-CPU `cpu-small` nodes (`PBE0/def2-svp` RI-DF in 64-cage `1.85 g/cm³` film).
+  - **GPU (`17191274_[0-2]`, 96 GB host RAM, `PYSCF_MAX_MEMORY=64000`):**
+    - `_0` (`OH`, 198 atoms) **RUNNING on NVIDIA H200**: full-cage Neutral (`-6119.396028 Ha` vac / `-6119.028875 Ha` film), Cation (`+1`, `VIP vac = 6.261 eV → film = 12.456 eV`), and Anion (`-1`, `VEA vac = +2.172 eV → film = +9.647 eV`) all converged; now running equatorial `Sn–C(butyl)` cleavage stretch!
+    - `_1` (`OAc`, 208 atoms) **RUNNING on NVIDIA H200** (`1h05m+`).
+    - `_2` (`OTf`, 210 atoms) **RUNNING on NVIDIA H100** (`1h04m+`).
+    - `_3` (`OH_H2O_CO2`, 204 atoms): resubmitted strictly on `gpu-h100,gpu-h200,gpu-a100` (Volta `gpu-v100` excluded due to CUDA 13 NVRTC dropping `sm_70`).
 
 ---
 
@@ -79,7 +82,7 @@ Replaced hardcoded `ReactionRates` priors with `ReactionRates.from_qmmm_barriers
 | **`n_butyl` (`BuSn₁₂`)** | **26.44** | **19.63%** | **6.21** | **2.14** |
 | `methyl` | **26.81** | 19.62% | 6.09 | 1.98 |
 | `benzyl` | **36.02** | 19.01% | 4.40 | 2.57 |
-| `phenyl` | **47.45** | 18.89% | 3.35 | 2.90 |
+| `phenyl` | **43.32** | 19.10% | 3.75 | 2.72 |
 
 - **`BuSn₁₂` (`n_butyl`) matches ARCNL/PSI/LBNL experimental targets:**
   - Dose-to-gel $E_0 = \mathbf{26.44\text{ mJ/cm}^2}$ (exp: `20–30 mJ/cm²`)

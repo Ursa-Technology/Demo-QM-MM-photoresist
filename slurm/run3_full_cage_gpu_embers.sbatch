@@ -2,7 +2,7 @@
 #SBATCH --job-name=qmmm-run3-gpu
 #SBATCH --account=gts-amedford6
 #SBATCH --qos=embers
-#SBATCH --partition=gpu-h100,gpu-h200,gpu-a100,gpu-v100
+#SBATCH --partition=gpu-h100,gpu-h200,gpu-a100
 #SBATCH --array=0-3
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
