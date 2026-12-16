@@ -108,7 +108,7 @@ def compute_dft_partial_charges(
         if roles is not None and len(roles) == len(charges):
             buckets: dict[str, list[float]] = {}
             for sym, role, q in zip(syms, roles, charges):
-                key = f"{role}_{sym}" if role in ("counterion", "h2o", "co2") else role
+                key = f"{role}_{sym}" if role else sym
                 if key:
                     buckets.setdefault(key, []).append(float(q))
             for k, vals in buckets.items():
@@ -157,28 +157,37 @@ def estimate_mm_charges(
         cache_obj = load_cached_dft_charges(dft_charge_cache)
 
     role_table = dict(_PARTIAL_CHARGE_BY_ROLE)
-    if cache_obj and isinstance(cache_obj.get("role_charges"), dict):
-        for k, v in cache_obj["role_charges"].items():
-            role_table[str(k)] = float(v)
+    species_map: dict[str, list[float]] = {}
+    if cache_obj:
+        if isinstance(cache_obj.get("role_charges"), dict):
+            for k, v in cache_obj["role_charges"].items():
+                role_table[str(k)] = float(v)
+        if isinstance(cache_obj.get("species_charges"), dict):
+            species_map = {str(k): list(v) for k, v in cache_obj["species_charges"].items()}
 
     syms = atoms.get_chemical_symbols()
     charges = np.zeros(len(syms), dtype=float)
     for i, sym in enumerate(syms):
         role = roles[i] if roles is not None and i < len(roles) else ""
-        if role in ("counterion", "h2o", "co2"):
-            key = f"{role}_{sym}"
-            charges[i] = role_table.get(key, 0.0)
-        elif role in role_table:
+        role_sym_key = f"{role}_{sym}" if role else ""
+        if role_sym_key in role_table:
+            charges[i] = role_table[role_sym_key]
+        elif role in ("counterion", "h2o", "co2"):
+            charges[i] = role_table.get(role_sym_key, 0.0)
+        elif role in role_table and not (role == "core_o" and sym == "H"):
             charges[i] = role_table[role]
         else:
-            charges[i] = {"Sn": 0.85, "O": -0.65, "N": -0.45, "C": -0.05, "H": 0.08, "F": -0.22, "S": 0.80}.get(sym, 0.0)
+            charges[i] = {"Sn": 1.30, "O": -0.75, "N": -0.45, "C": -0.11, "H": 0.09, "F": -0.22, "S": 0.80}.get(sym, 0.0)
 
-    # Enforce per-cluster neutrality when cluster_id array exists; else global neutrality
+    # Apply exact per-atom DFT species template charges for matching whole clusters (e.g. 198-atom BuSn12-OH)
+    busn_q = species_map.get("busn12_OH")
     if "cluster_id" in atoms.arrays and len(charges) > 0:
         cids = atoms.arrays["cluster_id"]
         for cid in np.unique(cids):
             if cid >= 0:
-                m = cids == cid
+                m = np.where(cids == cid)[0]
+                if busn_q is not None and len(m) == len(busn_q):
+                    charges[m] = np.asarray(busn_q, dtype=float)
                 charges[m] -= charges[m].mean()
         # Neutralize contiguous 3-atom interstitial H2O/CO2 molecules individually
         amb_idx = np.where(cids < 0)[0]
@@ -194,6 +203,8 @@ def estimate_mm_charges(
                 else:
                     i_ptr += 1
     elif len(charges) > 0:
+        if busn_q is not None and len(charges) == len(busn_q):
+            charges = np.asarray(busn_q, dtype=float)
         charges -= charges.mean()
     return charges
 
